@@ -18,6 +18,8 @@ import GlassFolder, { type FolderFile } from "@/components/ui/glass-folder-cards
 import CurtainSplitHero from "@/components/ui/curtain-split-hero";
 import { SquishyPricing } from "@/components/ui/squishy-pricing";
 import { CinematicFooter } from "@/components/ui/motion-footer";
+import { SlideTabs } from "@/components/ui/slide-tabs";
+import { Component as RollingText } from "@/components/ui/animated-menu";
 
 const NAV_LINKS = [
   { label: "Home", href: "#" },
@@ -295,25 +297,18 @@ export default function Home() {
             "radial-gradient(ellipse 85% 60% at 50% 0%, rgba(145, 22, 48, 0.42) 0%, #3B0510 42%, #2B030B 100%)",
         }}
       >
-        {/* Top Navigation Bar */}
-        <header className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-4 bg-[#2F030C]/82 backdrop-blur-md border-b border-[#FAF5EE]/12">
-          <div className="max-w-7xl mx-auto flex items-center justify-between text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.04em] text-[#FAF5EE]">
-            <span aria-hidden="true" className="hidden lg:block w-28" />
-            <nav aria-label="Main" className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 mx-auto lg:mx-0">
-              {NAV_LINKS.map((link, i) => (
-                <span key={link.label} className="flex items-center gap-2.5 sm:gap-4">
-                  {i > 0 && <span className="text-[#FAF5EE]/40" aria-hidden="true">/</span>}
-                  <a href={link.href} className="hover:text-[#EFE7DC]/75 transition-colors whitespace-nowrap">
-                    {link.label}
-                  </a>
-                </span>
-              ))}
+        {/* Top Floating Curved Glass Navigation Bar */}
+        <header className="pointer-events-none fixed top-0 left-0 right-0 z-40 px-3 sm:px-6 pt-4">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <span aria-hidden="true" className="hidden xl:block w-36" />
+            <nav aria-label="Main" className="pointer-events-auto mx-auto xl:mx-0 max-w-full">
+              <SlideTabs tabs={NAV_LINKS} />
             </nav>
             <a
               href="mailto:media.finaldrft@gmail.com"
-              className="hidden lg:inline-flex items-center justify-end whitespace-nowrap hover:text-[#EFE7DC]/75 transition-colors w-auto"
+              className="pointer-events-auto hidden xl:inline-flex items-center justify-center rounded-full border border-[#FAF5EE]/22 bg-[#2B030C]/58 backdrop-blur-xl px-5 py-3 text-xs font-bold uppercase tracking-[0.06em] text-[#FAF5EE] shadow-[0_14px_38px_-12px_rgba(12,1,4,0.68),inset_0_1px_0_rgba(250,245,238,0.2)] hover:bg-[#FAF5EE] hover:text-[#2B030C] transition-colors whitespace-nowrap"
             >
-              Schedule Briefing
+              <RollingText center>Schedule Briefing</RollingText>
             </a>
           </div>
         </header>
