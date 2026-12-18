@@ -33,7 +33,9 @@ export type GlyphPortalProps = {
   enterLabel?: string;
   /** Automatically animate portal zoom without user scroll (for entry preloader mode). */
   autoPlay?: boolean;
-  /** Delay in ms before autoPlay portal zoom begins. */
+  /** Duration in ms to sequentially jumble-find each letter of `word` before zooming (0 = disabled). */
+  jumbleDurationMs?: number;
+  /** Delay in ms after jumble completes before portal zoom begins. */
   autoDelayMs?: number;
   /** Duration in ms for autoPlay portal zoom (default 2200ms). */
   autoDurationMs?: number;
@@ -53,8 +55,9 @@ const smooth = (a: number, b: number, n: number) => {
   return t * t * (3 - 2 * t);
 };
 const DEFAULT_FONT = '"Arial Black", "Arial", sans-serif';
+const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 type Ink = { x: number; y: number; radius: number; index: number };
-type Letter = { index: number; x: number; y: number; width: number; height: number };
+type Letter = { index: number; x: number; y: number; width: number; height: number; advance: number };
 
 /** Largest opaque square, in linear time. Unlike a stem guess, it works in O, S and Ø. */
 function interior(context: CanvasRenderingContext2D, char: string, font: string): Omit<Ink, "index"> | null {
@@ -125,6 +128,7 @@ export default function GlyphPortal({
   annotations = false,
   enterLabel = "Enter section",
   autoPlay = false,
+  jumbleDurationMs = 0,
   autoDelayMs = 0,
   autoDurationMs = 2200,
   onAutoComplete,
@@ -178,6 +182,9 @@ export default function GlyphPortal({
       completed = false;
     const mountedAt = performance.now();
     let autoStart: number | null = null;
+    let lastJumbleTick = 0;
+    let jumbleDone = !(autoPlay && jumbleDurationMs > 0);
+    let tspans: SVGTSpanElement[] = [];
     let browserFrameSeen = autoPlay,
       stalled = false;
     let W = 1,
@@ -238,6 +245,7 @@ export default function GlyphPortal({
           y: -m.actualBoundingBoxAscent,
           width: m.actualBoundingBoxLeft + m.actualBoundingBoxRight,
           height: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent,
+          advance: advances[offset],
         });
         const found = interior(context, char, scanFont);
         if (found) candidates.push({ ...found, x: found.x + advances[offset], index: offset });
@@ -249,6 +257,22 @@ export default function GlyphPortal({
           (a, b) => b.radius - a.radius || Math.abs(a.x - center.x) - Math.abs(b.x - center.x),
         )[0] ??
         null;
+
+      // Setup single-wordmark fixed-column <tspan> slots when jumbling sequentially
+      if (autoPlay && jumbleDurationMs > 0 && !motion.matches && tspans.length === 0) {
+        glyph.textContent = "";
+        tspans = characters.map((_, idx) => {
+          const span = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+          const slot = letters[idx];
+          const centerX = slot ? slot.x + slot.width / 2 : idx * 60;
+          span.setAttribute("x", centerX.toFixed(2));
+          span.setAttribute("y", "0");
+          span.setAttribute("text-anchor", "middle");
+          span.textContent = AZ[(idx * 7 + 3) % 26];
+          glyph.appendChild(span);
+          return span;
+        });
+      }
       return true;
     };
 
@@ -288,13 +312,59 @@ export default function GlyphPortal({
       annotationPath.setAttribute("stroke-width", String(u));
     };
 
+    const updateJumble = (elapsed: number) => {
+      if (jumbleDone || tspans.length === 0) return;
+      const totalChars = characters.length;
+      const firstLock = Math.min(850, jumbleDurationMs * 0.2);
+      const step = totalChars > 1 ? (jumbleDurationMs - firstLock) / (totalChars - 1) : 0;
+
+      let locked = 0;
+      for (let i = 0; i < totalChars; i++) {
+        if (elapsed >= firstLock + i * step) locked++;
+      }
+
+      if (elapsed >= jumbleDurationMs || locked >= totalChars) {
+        jumbleDone = true;
+        // Switch cleanly to single native kerning string before zoom starts
+        glyph.textContent = text;
+        tspans = [];
+        return;
+      }
+
+      if (elapsed - lastJumbleTick >= 55 || lastJumbleTick === 0) {
+        lastJumbleTick = elapsed;
+        for (let i = 0; i < totalChars; i++) {
+          const span = tspans[i];
+          const slot = letters[i];
+          if (!span || !slot) continue;
+          if (i < locked) {
+            span.setAttribute("x", slot.advance.toFixed(2));
+            span.setAttribute("text-anchor", "start");
+            span.textContent = characters[i].char;
+          } else {
+            const centerX = slot.x + slot.width / 2;
+            const targetChar = characters[i].char;
+            let randChar = AZ[(Math.random() * 26) | 0];
+            if (randChar === targetChar) randChar = AZ[(AZ.indexOf(randChar) + 5) % 26];
+            span.setAttribute("x", centerX.toFixed(2));
+            span.setAttribute("text-anchor", "middle");
+            span.textContent = randChar;
+          }
+        }
+      }
+    };
+
     const position = (now?: number) => {
       if (autoPlay) {
         if (motion.matches) return 1;
         const current = now ?? performance.now();
         if (autoStart === null) autoStart = current;
-        const elapsed = current - autoStart - autoDelayMs;
-        return clamp(elapsed / Math.max(300, autoDurationMs));
+        const elapsed = current - autoStart;
+        if (jumbleDurationMs > 0 && !jumbleDone) {
+          updateJumble(elapsed);
+        }
+        const zoomElapsed = elapsed - jumbleDurationMs - autoDelayMs;
+        return clamp(zoomElapsed / Math.max(300, autoDurationMs));
       }
       const origin = root ? root.getBoundingClientRect().top + root.clientTop : 0;
       return clamp((origin - section.getBoundingClientRect().top) / travel);
@@ -508,6 +578,7 @@ export default function GlyphPortal({
     clipId,
     hasFront,
     autoPlay,
+    jumbleDurationMs,
     autoDelayMs,
     autoDurationMs,
   ]);

@@ -127,13 +127,15 @@ export function CardDeal({
       H = pane.clientHeight;
       const { columns, aspect, length, headroom, footroom } = settings.current;
       const phone = W < 640;
-      const cols = phone ? 1 : Math.min(columns, n);
+      const cols = phone ? 1 : W < 1024 ? Math.min(2, columns) : Math.min(columns, n);
       const rows = Math.ceil(n / cols);
-      const gap = phone ? 14 : Math.min(24, Math.max(14, W * 0.016));
-      const availW = Math.min(W * 0.9, 1140);
-      const availH = H * (1 - headroom - footroom);
+      const gap = phone ? 12 : Math.min(24, Math.max(12, W * 0.015));
+      const topRoom = H < 640 ? Math.min(headroom, 0.11) : headroom;
+      const botRoom = H < 640 ? Math.min(footroom, 0.07) : footroom;
+      const availW = Math.min(W * 0.92, 1140);
+      const availH = H * (1 - topRoom - botRoom);
       const w = phone
-        ? Math.min(availW, 480)
+        ? Math.min(availW, 460)
         : Math.min(
             (availW - gap * (cols - 1)) / cols,
             (availH - gap * (rows - 1)) / rows / aspect,
@@ -142,7 +144,7 @@ export function CardDeal({
       const totalW = cols * w + (cols - 1) * gap;
       const totalH = rows * size.h + (rows - 1) * gap;
       overflow = Math.max(0, totalH - availH);
-      const top = H * headroom + Math.max(0, (availH - totalH) / 2) - H / 2;
+      const top = H * topRoom + Math.max(0, (availH - totalH) / 2) - H / 2;
 
       side = els.map((_, i) =>
         cols === 1 ? (i % 2 ? 1 : -1) : i % cols < cols / 2 ? -1 : 1,

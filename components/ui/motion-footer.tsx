@@ -324,7 +324,7 @@ export function CinematicFooter() {
 
             <h2
               ref={headingRef}
-              className="text-4xl sm:text-6xl md:text-7xl font-calligraphy text-[#FAF5EE] tracking-wide mb-8 text-center leading-tight max-w-4xl px-4 filter drop-shadow-[0_6px_22px_rgba(24,4,8,0.3)]"
+              className="text-3xl sm:text-5xl md:text-7xl font-calligraphy text-[#FAF5EE] tracking-wide mb-5 sm:mb-8 text-center leading-tight max-w-4xl px-4 filter drop-shadow-[0_6px_22px_rgba(24,4,8,0.3)]"
             >
               “Each penny is invested, not wasted”
             </h2>

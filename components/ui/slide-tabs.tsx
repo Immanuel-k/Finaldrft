@@ -143,7 +143,7 @@ const Tab = React.forwardRef<HTMLLIElement, TabProps>(
         <a
           href={href}
           onClick={onClick}
-          className={`relative flex items-center justify-center rounded-full px-3.5 py-2 sm:px-4 sm:py-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.06em] transition-colors duration-200 select-none ${
+          className={`relative flex items-center justify-center rounded-full px-2.5 py-1.5 sm:px-3 sm:py-2 xl:px-4 text-[10px] sm:text-[11px] xl:text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-200 select-none ${
             isDarkInk ? "text-[#2B030C]" : "text-[#FAF5EE]/90 hover:text-[#2B030C]"
           }`}
         >

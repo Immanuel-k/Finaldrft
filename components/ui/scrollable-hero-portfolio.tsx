@@ -12,7 +12,7 @@ const STYLES = `
   position: sticky;
   top: 0;
   height: 100svh;
-  min-height: 540px;
+  min-height: 360px;
   width: 100%;
   overflow: hidden;
   display: flex;
@@ -309,20 +309,20 @@ const STYLES = `
   color: #7A1024;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px), (max-height: 620px) {
   .faq-intro {
     display: none;
   }
   .faq-book {
-    --leaf-w: min(44vw, calc((100svh - 180px) * 1.18), 460px);
+    --leaf-w: min(44vw, calc((100svh - 140px) * 1.24), 480px);
     transform:
-      perspective(1600px)
+      perspective(1700px)
       translate3d(calc((1 - var(--book-open)) * -25%), 0, 0)
       rotateX(calc(12deg - 8deg * var(--book-open)))
-      scale(calc(0.86 + 0.14 * var(--book-open)));
+      scale(calc(0.84 + 0.16 * var(--book-open)));
   }
 }
-@media (max-width: 639px) {
+@media (max-width: 639px) and (min-height: 501px) {
   .faq-book {
     --leaf-w: min(90vw, 370px);
     width: var(--leaf-w);

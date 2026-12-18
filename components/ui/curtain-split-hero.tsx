@@ -107,11 +107,11 @@ export default function CurtainSplitHero({
       const total = stages.length;
       const perSide = Math.ceil(total / 2);
 
-      // Large, clean non-overlapping card dimensions
+      // Large, clean non-overlapping card dimensions adapting cleanly to landscape heights
       const cardW = mobile ? Math.min(156, W * 0.42) : Math.min(254, W * 0.245);
-      const cardH = mobile ? 104 : 134;
+      const cardH = mobile ? Math.min(98, Math.max(72, H * 0.2)) : Math.min(134, Math.max(88, H * 0.22));
 
-      const vStep = mobile ? cardH + 14 : Math.min(cardH + 26, H * 0.27);
+      const vStep = mobile ? cardH + 10 : Math.min(cardH + 24, H * 0.28);
       const xSpread = mobile ? W * 0.25 : Math.min(W * 0.355, 388);
 
       stages.forEach((_, i) => {

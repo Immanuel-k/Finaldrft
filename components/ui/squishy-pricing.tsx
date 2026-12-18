@@ -138,7 +138,7 @@ function PricingCard({ plan }: { plan: TariffPlan }) {
       whileHover="hover"
       transition={{ duration: 0.65, ease: "backInOut" }}
       variants={{ hover: { scale: 1.035 } }}
-      className={`relative h-[400px] w-full max-w-[360px] overflow-hidden rounded-2xl p-7 ${
+      className={`relative min-h-[350px] sm:h-[395px] w-full max-w-[360px] overflow-hidden rounded-2xl p-6 sm:p-7 ${
         plan.background ?? "bg-[#FAF5EE]"
       } border border-[#FAF5EE]/30 shadow-[0_24px_54px_-20px_rgba(30,6,12,0.48)] transition-shadow will-change-transform`}
     >
@@ -168,7 +168,7 @@ function PricingCard({ plan }: { plan: TariffPlan }) {
 
       <a
         href={plan.href ?? "mailto:media.finaldrft@gmail.com"}
-        className="absolute bottom-5 left-6 right-6 z-20 inline-flex items-center justify-center rounded-xl border-2 border-[#8B152B] bg-[#8B152B] py-2.5 text-center font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#FAF5EE] transition-all duration-200 hover:bg-[#1E1815] hover:border-[#1E1815] focus:outline-none focus:ring-2 focus:ring-[#8B152B]/50"
+        className="mt-6 sm:mt-0 sm:absolute sm:bottom-5 sm:left-6 sm:right-6 relative z-20 inline-flex w-full sm:w-auto items-center justify-center rounded-xl border-2 border-[#8B152B] bg-[#8B152B] py-2.5 text-center font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#FAF5EE] transition-all duration-200 hover:bg-[#1E1815] hover:border-[#1E1815] focus:outline-none focus:ring-2 focus:ring-[#8B152B]/50"
       >
         {plan.cta} →
       </a>

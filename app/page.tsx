@@ -66,37 +66,6 @@ const PROJECT_FOLDERS: { label: string; art: "aurora" | "ember" | "dusk" | "verd
     ],
   },
   {
-    label: "HOM Series",
-    art: "ember",
-    seed: 11,
-    files: [
-      {
-        name: "hom 3.mov",
-        meta: "MOV · Drive",
-        art: "verdant",
-        image: "https://drive.google.com/thumbnail?id=1Itw7eYYyVlgVio7zFJIcVXueevpcJmCM&sz=w600",
-        href: "https://drive.google.com/file/d/1Itw7eYYyVlgVio7zFJIcVXueevpcJmCM/view",
-        isVideo: true,
-      },
-      {
-        name: "HOM 4.mov",
-        meta: "MOV · Drive",
-        art: "ember",
-        image: "https://drive.google.com/thumbnail?id=18ByromR12AwlsBMa9_rKeeTwS3hXfvYm&sz=w600",
-        href: "https://drive.google.com/file/d/18ByromR12AwlsBMa9_rKeeTwS3hXfvYm/view",
-        isVideo: true,
-      },
-      {
-        name: "hom 7.mov",
-        meta: "MOV · Drive",
-        art: "dusk",
-        image: "https://drive.google.com/thumbnail?id=1Ozmn_Lwn4kA_mX9KTb0mnKpEkiDs58hO&sz=w600",
-        href: "https://drive.google.com/file/d/1Ozmn_Lwn4kA_mX9KTb0mnKpEkiDs58hO/view",
-        isVideo: true,
-      },
-    ],
-  },
-  {
     label: "Featured Edits",
     art: "dusk",
     seed: 19,
@@ -298,15 +267,15 @@ export default function Home() {
         }}
       >
         {/* Top Floating Curved Glass Navigation Bar */}
-        <header className="pointer-events-none fixed top-0 left-0 right-0 z-40 px-3 sm:px-6 pt-4">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-            <span aria-hidden="true" className="hidden xl:block w-36" />
-            <nav aria-label="Main" className="pointer-events-auto mx-auto xl:mx-0 max-w-full">
+        <header className="pointer-events-none fixed top-0 left-0 right-0 z-40 px-2 sm:px-5 pt-3 sm:pt-4">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+            <span aria-hidden="true" className="hidden 2xl:block w-32 shrink-0" />
+            <nav aria-label="Main" className="pointer-events-auto mx-auto lg:mx-0 max-w-full">
               <SlideTabs tabs={NAV_LINKS} />
             </nav>
             <a
               href="mailto:media.finaldrft@gmail.com"
-              className="pointer-events-auto hidden xl:inline-flex items-center justify-center rounded-full border border-[#FAF5EE]/22 bg-[#2B030C]/58 backdrop-blur-xl px-5 py-3 text-xs font-bold uppercase tracking-[0.06em] text-[#FAF5EE] shadow-[0_14px_38px_-12px_rgba(12,1,4,0.68),inset_0_1px_0_rgba(250,245,238,0.2)] hover:bg-[#FAF5EE] hover:text-[#2B030C] transition-colors whitespace-nowrap"
+              className="pointer-events-auto hidden lg:inline-flex shrink-0 items-center justify-center rounded-full border border-[#FAF5EE]/22 bg-[#2B030C]/58 backdrop-blur-xl px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#FAF5EE] shadow-[0_14px_38px_-12px_rgba(12,1,4,0.68),inset_0_1px_0_rgba(250,245,238,0.2)] hover:bg-[#FAF5EE] hover:text-[#2B030C] transition-colors whitespace-nowrap"
             >
               <RollingText center>Schedule Briefing</RollingText>
             </a>
@@ -315,7 +284,7 @@ export default function Home() {
 
         {/* 2. Opening Main Page Hero (GustSignpostHero) */}
         <section
-          className="relative h-[100svh] w-full overflow-hidden"
+          className="relative h-[100svh] min-h-[420px] w-full overflow-hidden"
           style={{
             background:
               "radial-gradient(circle 48vmax at 50% 48%, rgba(152, 24, 52, 0.38) 0%, rgba(72, 8, 22, 0.25) 48%, transparent 80%)",
@@ -332,10 +301,10 @@ export default function Home() {
             height="100%"
           />
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-4 sm:px-8 pb-6 sm:pb-8 flex items-end justify-start max-w-7xl mx-auto">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-4 sm:px-8 pb-5 sm:pb-8 flex items-end justify-start max-w-7xl mx-auto">
             <motion.p
               style={{ opacity: bioOpacity, y: bioY }}
-              className="max-w-md text-xs sm:text-sm md:text-base font-medium leading-relaxed text-[#FAF5EE]/85 will-change-transform"
+              className="hidden sm:block max-w-md text-xs md:text-sm lg:text-base font-medium leading-relaxed text-[#FAF5EE]/85 will-change-transform"
             >
               Crafting digital perfection from first concept to final draft — SEO growth, personal
               branding, editing, web architecture, marketing &amp; UI/UX systems.
@@ -432,24 +401,25 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-14 justify-items-center items-end">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 justify-items-center items-end">
               {PROJECT_FOLDERS.map((folder, idx) => (
-                <GlassFolder
-                  key={folder.label}
-                  label={folder.label}
-                  art={folder.art}
-                  seed={folder.seed}
-                  files={folder.files}
-                  action="more"
-                  appearDelay={idx * 100}
-                  menu={[
-                    {
-                      label: "Open Drive Folder",
-                      onSelect: () =>
-                        window.open(DRIVE_FOLDER_URL, "_blank", "noopener,noreferrer"),
-                    },
-                  ]}
-                />
+                <div key={folder.label} className="flex w-full justify-center scale-[0.88] sm:scale-95 md:scale-100 origin-center">
+                  <GlassFolder
+                    label={folder.label}
+                    art={folder.art}
+                    seed={folder.seed}
+                    files={folder.files}
+                    action="more"
+                    appearDelay={idx * 100}
+                    menu={[
+                      {
+                        label: "Open Drive Folder",
+                        onSelect: () =>
+                          window.open(DRIVE_FOLDER_URL, "_blank", "noopener,noreferrer"),
+                      },
+                    ]}
+                  />
+                </div>
               ))}
             </div>
           </div>
