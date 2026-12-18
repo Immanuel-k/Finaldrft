@@ -108,10 +108,6 @@ export function ScheduleBriefing({
       return;
     }
 
-    // Open WhatsApp immediately inside user submit gesture so browsers don't block it
-    const waHref = buildWhatsappHref();
-    window.open(waHref, "_blank", "noopener,noreferrer");
-
     setStatus("submitting");
     setEmailDelivered(false);
     setWhatsappDelivered(false);
@@ -254,44 +250,34 @@ export function ScheduleBriefing({
                     <CheckCircle2 className="h-5 w-5" />
                   </div>
                   <h3 className="mt-5 text-2xl sm:text-3xl font-bold tracking-[-0.03em] !text-[#1E1815]">
-                    Briefing Prepared.
+                    Briefing Sent.
                   </h3>
                   <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-[#4A3B34]">
                     Thank you, <span className="font-semibold text-[#1E1815]">{name}</span>. Your briefing for{" "}
-                    <span className="font-semibold text-[#8B152B]">{selectedService}</span> ({activeBudgetSummary}) is ready for{" "}
-                    <span className="font-semibold text-[#1E1815]">+91 84386 56943</span> and{" "}
-                    <span className="font-semibold text-[#1E1815]">{STUDIO_EMAIL}</span>
-                    {emailDelivered ? " (email sent directly)." : "."}
-                    {whatsappDelivered ? " WhatsApp alert sent." : ""}
+                    <span className="font-semibold text-[#8B152B]">{selectedService}</span> ({activeBudgetSummary}) has been submitted cleanly in the background
+                    {emailDelivered ? " to media.finaldrft@gmail.com" : ""}
+                    {whatsappDelivered ? " and WhatsApp (+91 84386 56943)" : ""}.
                   </p>
                   <div className="mt-6 flex flex-wrap gap-3">
-                    <a
-                      href={buildWhatsappHref()}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#3B0510] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#FAF5EE] transition-colors hover:bg-[#5A0919]"
-                    >
-                      <MessageCircle className="h-4 w-4" />
-                      <span>Send via WhatsApp</span>
-                      <ArrowUpRight className="h-4 w-4" />
-                    </a>
-                    <a
-                      href={buildMailtoHref()}
-                      className="inline-flex items-center gap-2 rounded-full border border-[#8B152B]/30 bg-[#8B152B]/10 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#8B152B] transition-colors hover:bg-[#8B152B] hover:text-[#FAF5EE]"
-                    >
-                      <Mail className="h-4 w-4" />
-                      <span>Send via Gmail</span>
-                    </a>
                     <button
                       type="button"
                       onClick={() => {
                         setStatus("idle");
                         setMessage("");
                       }}
-                      className="inline-flex items-center rounded-full border border-[#1E1815]/20 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#1E1815] transition-colors hover:bg-[#1E1815]/5"
+                      className="inline-flex items-center rounded-full bg-[#3B0510] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#FAF5EE] transition-colors hover:bg-[#5A0919]"
                     >
-                      Edit Brief
+                      Submit Another Brief
                     </button>
+                    <a
+                      href={buildWhatsappHref()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#1E1815]/20 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#1E1815] transition-colors hover:bg-[#1E1815]/5"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      <span>Chat on WhatsApp</span>
+                    </a>
                   </div>
                 </div>
               ) : (
