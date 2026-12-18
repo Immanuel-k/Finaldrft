@@ -17,7 +17,8 @@ import { CardDeal, type DealCard } from "@/components/ui/card-deal";
 import GlassFolder, { type FolderFile } from "@/components/ui/glass-folder-cards";
 import CurtainSplitHero from "@/components/ui/curtain-split-hero";
 import { SquishyPricing } from "@/components/ui/squishy-pricing";
-import { CinematicFooter } from "@/components/ui/motion-footer";
+import { ScheduleBriefing } from "@/components/ui/schedule-briefing";
+import { MarkerWordmarkFooter } from "@/components/ui/marker-wordmark-footer";
 import { SlideTabs } from "@/components/ui/slide-tabs";
 import { Component as RollingText } from "@/components/ui/animated-menu";
 
@@ -260,7 +261,7 @@ export default function Home() {
       <BrandedIntroSequence onComplete={handleIntroComplete} />
 
       <main
-        className="relative z-10 w-full bg-[#3B0510] border-b border-[#FAF5EE]/14 shadow-2xl rounded-b-[2.5rem]"
+        className="relative z-10 w-full bg-[#3B0510]"
         style={{
           background:
             "radial-gradient(ellipse 85% 60% at 50% 0%, rgba(145, 22, 48, 0.42) 0%, #3B0510 42%, #2B030B 100%)",
@@ -273,7 +274,7 @@ export default function Home() {
               <SlideTabs tabs={NAV_LINKS} />
             </nav>
             <a
-              href="mailto:media.finaldrft@gmail.com"
+              href="#briefing"
               style={{
                 backgroundColor: "rgba(33, 2, 8, 0.88)",
                 borderColor: "rgba(250, 245, 238, 0.24)",
@@ -437,11 +438,14 @@ export default function Home() {
         <section id="tariffs" className="relative w-full">
           <SquishyPricing />
         </section>
+
+        {/* 8. Schedule Briefing — Studio Discovery & Scope Intake */}
+        <ScheduleBriefing />
       </main>
 
-      {/* 8. Curtain-Reveal Footer */}
+      {/* 9. Interactive Marker Wordmark Footer */}
       <div id="footer">
-        <CinematicFooter />
+        <MarkerWordmarkFooter />
       </div>
     </div>
   );
