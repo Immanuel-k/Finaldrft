@@ -98,7 +98,7 @@ export function SlideTabs({
         backgroundColor: "rgba(33, 2, 8, 0.88)",
         borderColor: "rgba(250, 245, 238, 0.24)",
       }}
-      className={`relative flex w-fit max-w-full items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-full border border-[#FAF5EE]/25 bg-[#210208]/90 backdrop-blur-xl p-1.5 shadow-[0_14px_38px_-12px_rgba(12,1,4,0.72),inset_0_1px_0_rgba(250,245,238,0.2)] ${className}`}
+      className={`relative flex w-fit max-w-full items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-full border border-[#FAF5EE]/25 bg-[#210208]/90 backdrop-blur-md p-1.5 shadow-[0_14px_38px_-12px_rgba(12,1,4,0.72),inset_0_1px_0_rgba(250,245,238,0.2)] ${className}`}
     >
       {tabs.map((tab, i) => {
         const isDarkInk = highlightedIdx === i;

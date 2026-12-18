@@ -169,7 +169,7 @@ export default function CurtainSplitHero({
       then = now;
       targetP = sample();
 
-      const k = 1 - Math.exp(-dt * 11);
+      const k = 1 - Math.exp(-dt * 20);
       if (smoothP < 0) smoothP = targetP;
       else smoothP += (targetP - smoothP) * k;
 
@@ -223,7 +223,7 @@ export default function CurtainSplitHero({
     io.observe(runway);
 
     const onMove = (e: PointerEvent) => {
-      if (reduced) return;
+      if (reduced || e.pointerType !== "mouse") return;
       const rect = stage.getBoundingClientRect();
       tPtrX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
       tPtrY = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
@@ -255,14 +255,14 @@ export default function CurtainSplitHero({
   return (
     <section
       ref={runwayRef}
-      className={`relative h-[200svh] w-full bg-[#3B0510] ${className}`}
+      className={`relative h-[200svh] w-full bg-[#3B0510] touch-pan-y ${className}`}
       style={{
         background:
           "radial-gradient(ellipse 80% 65% at 50% 50%, rgba(132, 20, 44, 0.36) 0%, transparent 70%), linear-gradient(180deg, #3B0510 0%, #2D030C 100%)",
       }}
       aria-label="FINALDRFT Workflow"
     >
-      <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center px-4 sm:px-8 pt-16 pb-6">
+      <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center px-4 sm:px-8 pt-16 pb-6 touch-pan-y">
         <div
           ref={stageRef}
           className="relative h-[min(80svh,620px)] w-full max-w-6xl overflow-hidden rounded-3xl text-[#FAF5EE] border border-[#FAF5EE]/14 shadow-[0_28px_72px_-20px_rgba(12,1,4,0.68)] flex items-center justify-center"

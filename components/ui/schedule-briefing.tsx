@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Calendar, CheckCircle2, ChevronDown, Lock, Mail, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Calendar, CheckCircle2, ChevronDown, Lock, Mail } from "lucide-react";
 import { DEFAULT_TARIFF_PLANS, type CurrencyCode } from "@/components/ui/squishy-pricing";
 
-const WHATSAPP_NUMBER = "918438656943";
 const STUDIO_EMAIL = "media.finaldrft@gmail.com";
 
 const BRIEFING_SERVICES = [
@@ -66,30 +65,6 @@ export function ScheduleBriefing({
   const activeBudgetSummary = activePlan
     ? `${activePlan.label} — ${activePrice} (${currency} Fixed)`
     : "";
-
-  const buildBriefText = () =>
-    [
-      "FINALDRFT Studio Briefing Request",
-      `Name: ${name.trim()}`,
-      `Email: ${email.trim()}`,
-      `Company / Handle: ${company.trim() || "N/A"}`,
-      `Service Needed: ${selectedService}`,
-      `Pricing Tier (Fixed): ${activeBudgetSummary}`,
-      "",
-      "Project Scope & Timeline (Optional):",
-      message.trim() || "Not provided",
-    ].join("\n");
-
-  const buildWhatsappHref = () =>
-    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildBriefText())}`;
-
-  const buildMailtoHref = () => {
-    const subject = encodeURIComponent(
-      `FINALDRFT Studio Briefing — ${name.trim() || "New Inquiry"} (${activePlan?.label ?? "Tariff"} · ${activePrice})`
-    );
-    const body = encodeURIComponent(buildBriefText());
-    return `mailto:${STUDIO_EMAIL}?subject=${subject}&body=${body}`;
-  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -215,20 +190,7 @@ export function ScheduleBriefing({
                 </p>
               </div>
 
-              <div className="mt-8 space-y-2.5 pt-6 border-t border-[#1E1815]/10">
-                <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-2xl border border-[#1E1815]/10 bg-[#FAF5EE]/80 px-4 py-3 text-xs sm:text-sm font-semibold text-[#1E1815] transition-colors hover:border-[#8B152B]/40 hover:bg-[#FAF5EE]"
-                >
-                  <span className="flex items-center gap-2.5 truncate">
-                    <MessageCircle className="h-4 w-4 shrink-0 text-[#8B152B]" />
-                    <span className="truncate">WhatsApp · +91 84386 56943</span>
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#8B152B]" />
-                </a>
-
+              <div className="mt-8 pt-6 border-t border-[#1E1815]/10">
                 <a
                   href={`mailto:${STUDIO_EMAIL}`}
                   className="flex items-center justify-between rounded-2xl border border-[#1E1815]/10 bg-[#FAF5EE]/80 px-4 py-3 text-xs sm:text-sm font-semibold text-[#1E1815] transition-colors hover:border-[#8B152B]/40 hover:bg-[#FAF5EE]"
@@ -269,15 +231,6 @@ export function ScheduleBriefing({
                     >
                       Submit Another Brief
                     </button>
-                    <a
-                      href={buildWhatsappHref()}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-[#1E1815]/20 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#1E1815] transition-colors hover:bg-[#1E1815]/5"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      <span>Chat on WhatsApp</span>
-                    </a>
                   </div>
                 </div>
               ) : (

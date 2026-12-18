@@ -281,7 +281,7 @@ export default function Home() {
                 backgroundColor: "rgba(33, 2, 8, 0.88)",
                 borderColor: "rgba(250, 245, 238, 0.24)",
               }}
-              className="pointer-events-auto hidden xl:inline-flex xl:absolute xl:right-0 shrink-0 items-center justify-center rounded-full border border-[#FAF5EE]/25 bg-[#210208]/90 backdrop-blur-xl px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#FAF5EE] shadow-[0_14px_38px_-12px_rgba(12,1,4,0.72),inset_0_1px_0_rgba(250,245,238,0.2)] hover:!bg-[#FAF5EE] hover:text-[#2B030C] transition-colors whitespace-nowrap"
+              className="pointer-events-auto hidden xl:inline-flex xl:absolute xl:right-0 shrink-0 items-center justify-center rounded-full border border-[#FAF5EE]/25 bg-[#210208]/90 backdrop-blur-md px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#FAF5EE] shadow-[0_14px_38px_-12px_rgba(12,1,4,0.72),inset_0_1px_0_rgba(250,245,238,0.2)] hover:!bg-[#FAF5EE] hover:text-[#2B030C] transition-colors whitespace-nowrap"
             >
               <RollingText center>Schedule Briefing</RollingText>
             </a>

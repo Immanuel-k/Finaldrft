@@ -15,6 +15,8 @@ const STYLES = `
   min-height: 360px;
   width: 100%;
   overflow: hidden;
+  touch-action: pan-y;
+  contain: layout style;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -335,6 +337,9 @@ const STYLES = `
   }
 }
 @media (max-width: 639px) and (min-height: 501px) {
+  .faq-runway {
+    height: 225svh !important;
+  }
   .faq-book {
     --leaf-w: min(90vw, 370px);
     width: var(--leaf-w);
@@ -455,7 +460,7 @@ const FAQ_SPREADS: [MinimalFaqItem, MinimalFaqItem][] = [
 ];
 
 const TOTAL_SPREADS = FAQ_SPREADS.length;
-const STRIPS = 6;
+const STRIPS = 4;
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 
 function FaqLeaf({
@@ -638,7 +643,7 @@ export function ScrollableHeroPortfolio({
       then = now;
       targetP = sample();
       if (smoothP < 0) smoothP = targetP;
-      else smoothP += (targetP - smoothP) * (1 - Math.exp(-dt * 12));
+      else smoothP += (targetP - smoothP) * (1 - Math.exp(-dt * 20));
 
       if (Math.abs(targetP - smoothP) < 0.00035) smoothP = targetP;
       apply(smoothP);

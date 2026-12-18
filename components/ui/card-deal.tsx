@@ -110,6 +110,7 @@ export function CardDeal({
     const light = pane.querySelector<HTMLDivElement>("[data-light]")!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const n = els.length;
+    const hiddenFlags = els.map(() => true);
     let raf = 0;
     let then = performance.now();
     let P = -1;
@@ -175,7 +176,7 @@ export function CardDeal({
       const target = reduced
         ? 1
         : clamp(-rect.top / Math.max(1, rect.height - H));
-      P = P < 0 ? target : P + (target - P) * (1 - Math.exp(-dt * 12));
+      P = P < 0 ? target : P + (target - P) * (1 - Math.exp(-dt * 18));
       if (Math.abs(target - P) < 0.0004) P = target;
       pane.style.setProperty("--p", P.toFixed(4));
 
@@ -189,12 +190,24 @@ export function CardDeal({
       pane.style.setProperty("--pan", pan.toFixed(1));
 
       let landed = 0;
+      const isPhone = W < 640;
       const curlScale = Math.min(1.2, Math.max(0.4, settings.current.curl / 90));
       els.forEach((el, i) => {
         const g = { x: grid[i].x, y: grid[i].y - pan };
         const s = side[i];
         const run = reduced ? 9 : (P - START - i * STEP) / FLIGHT;
         const t = clamp(run);
+
+        if (t <= 0.01) {
+          if (!hiddenFlags[i]) {
+            el.style.opacity = "0";
+            el.style.pointerEvents = "none";
+            hiddenFlags[i] = true;
+          }
+          return;
+        }
+        hiddenFlags[i] = false;
+
         const e = 1 - (1 - t) ** 1.5;
         const u = 1 - e;
         const from = {
@@ -204,20 +217,20 @@ export function CardDeal({
         const via = { x: g.x + s * W * 0.025, y: g.y + H * 0.24 };
         const x = u * u * from.x + 2 * u * e * via.x + e * e * g.x;
         const y = u * u * from.y + 2 * u * e * via.y + e * e * g.y;
-        const z = Math.sin(Math.PI * t) * 110;
+        const z = isPhone ? 0 : Math.sin(Math.PI * t) * 110;
         const v = (1 - t) ** 1.5;
         const rx = 20 * curlScale * v;
         const ry = -s * 42 * curlScale * v ** 1.3;
         const rz = -s * 32 * curlScale * v ** 1.2;
 
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
-        el.style.opacity = t <= 0.01 ? "0" : String(smooth(clamp(t * 5)));
+        el.style.opacity = t >= 0.2 ? "1" : String(smooth(clamp(t * 5)));
         el.style.pointerEvents = t > 0.9 ? "auto" : "none";
 
         el.style.setProperty("--sh", (0.28 * v).toFixed(3));
         el.style.setProperty(
           "--fill",
-          (reduced
+          (reduced || isPhone
             ? 0
             : smooth(clamp(t / 0.55)) * (1 - smooth(clamp((run - 0.95) / 0.35)))
           ).toFixed(3),
@@ -266,6 +279,7 @@ export function CardDeal({
     wake();
 
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       const b = pane.getBoundingClientRect();
       glow.tx = e.clientX - b.left - b.width / 2;
       glow.ty = e.clientY - b.top - b.height / 2;
@@ -297,7 +311,7 @@ export function CardDeal({
     >
       <div
         ref={panel}
-        className="sticky top-0 h-svh overflow-hidden"
+        className="sticky top-0 h-svh overflow-hidden touch-pan-y"
         style={
           {
             "--tint": tint,
@@ -333,6 +347,7 @@ export function CardDeal({
               style={{
                 borderRadius: "var(--radius)",
                 opacity: 0,
+                contain: "layout style paint",
               }}
             >
               <Face card={card} />
