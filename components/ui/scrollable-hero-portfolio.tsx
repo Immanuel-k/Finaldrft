@@ -103,7 +103,12 @@ const STYLES = `
 .faq-board-left {
   left: 0;
   border-radius: 10px 4px 4px 10px;
-  opacity: clamp(0, calc(var(--book-open) * 1.8), 1);
+  opacity: 0;
+  visibility: hidden;
+}
+.faq-stage[data-open="true"] .faq-board-left {
+  opacity: 1;
+  visibility: visible;
 }
 .faq-board-right {
   right: 0;
@@ -122,10 +127,16 @@ const STYLES = `
 }
 .faq-leaf-slot-left {
   border-radius: 8px 0 0 8px;
-  opacity: clamp(0, calc(var(--book-open) * 1.6), 1);
+  opacity: 0;
+  visibility: hidden;
+}
+.faq-stage[data-open="true"] .faq-leaf-slot-left {
+  opacity: 1;
+  visibility: visible;
 }
 .faq-leaf-slot-right {
   border-radius: 0 8px 8px 0;
+  opacity: clamp(0, calc((var(--book-open) - 0.025) * 16), 1);
 }
 .faq-leaf {
   position: relative;
@@ -173,7 +184,7 @@ const STYLES = `
   height: 100%;
   transform-origin: left center;
   transform-style: preserve-3d;
-  transform: rotateY(calc(-180deg * var(--book-open)));
+  transform: translateZ(4px) rotateY(calc(-180deg * var(--book-open)));
   pointer-events: none;
   will-change: transform;
 }
@@ -204,9 +215,10 @@ const STYLES = `
 }
 .faq-cover-back {
   transform: rotateY(180deg) translateZ(1px);
-  background: #E2D4C0;
-  border-radius: 10px 3px 3px 10px;
-  box-shadow: inset -14px 0 26px -14px rgba(30, 24, 21, 0.2);
+  background: #FAF5EE;
+  border-radius: 8px 0 0 8px;
+  overflow: hidden;
+  box-shadow: inset -18px 0 32px -24px rgba(30, 24, 21, 0.22);
 }
 
 /* 6-Band Curling & Wrinkling Page Overlay */
@@ -359,6 +371,13 @@ const STYLES = `
   .faq-cover {
     left: 0;
     width: 100%;
+  }
+  .faq-cover-back .faq-leaf {
+    display: none;
+  }
+  .faq-leaf-slot-left {
+    opacity: clamp(0, calc((var(--book-open) - 0.5) * 4), 1);
+    visibility: visible;
   }
   .faq-curl-stage {
     display: none;
@@ -765,7 +784,9 @@ export function ScrollableHeroPortfolio({
                   {edition}
                 </span>
               </div>
-              <div className="faq-cover-back" />
+              <div className="faq-cover-back">
+                <FaqLeaf item={FAQ_SPREADS[0][0]} side="left" />
+              </div>
             </div>
           </div>
         </section>

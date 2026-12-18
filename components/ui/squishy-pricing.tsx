@@ -5,6 +5,11 @@ import { motion } from "framer-motion";
 
 export type CurrencyCode = "IND" | "USD";
 
+export type TariffFeature = {
+  title: string;
+  detail: string;
+};
+
 export type TariffPlan = {
   id: string;
   label: string;
@@ -12,6 +17,7 @@ export type TariffPlan = {
   usdPrice: string;
   cadence: string;
   description: string;
+  features: TariffFeature[];
   cta: string;
   href?: string;
   background?: string;
@@ -26,7 +32,24 @@ export const DEFAULT_TARIFF_PLANS: TariffPlan[] = [
     usdPrice: "$162–$379",
     cadence: "15K–35K Tier · Foundation",
     description:
-      "Essential creative refinement, brand positioning foundations, or a sharp single-flow launch build to establish authority fast.",
+      "Essential studio craft and sharp brand refinement designed for fast, clean launches.",
+    features: [
+      {
+        title: "Editing & Content Refinement",
+        detail:
+          "Crisp copy polish, launch narrative cleanup, and high-retention visual reel cuts.",
+      },
+      {
+        title: "Brand & Graphic Essentials",
+        detail:
+          "Cohesive typography, warm studio palette alignment, and clean social collateral.",
+      },
+      {
+        title: "Starter Web Presence",
+        detail:
+          "Responsive single-flow landing build with clean metadata and fast CDN delivery.",
+      },
+    ],
     cta: "Start Basic",
     href: "#briefing",
     background: "bg-[#FAF5EE]",
@@ -39,7 +62,24 @@ export const DEFAULT_TARIFF_PLANS: TariffPlan[] = [
     usdPrice: "$541–$1,083",
     cadence: "50K–100K Tier · Growth",
     description:
-      "Custom responsive web experience paired with SEO architecture, narrative polish, and conversion-ready brand systems.",
+      "Mid-range custom web build, technical search growth, and structured authority systems.",
+    features: [
+      {
+        title: "Custom Web Development",
+        detail:
+          "Multi-section Next.js & motion website built without generic templates for top speed.",
+      },
+      {
+        title: "SEO & Search Architecture",
+        detail:
+          "Technical site health, semantic schema structure, and high-intent search topic clusters.",
+      },
+      {
+        title: "Personal Branding & Presence",
+        detail:
+          "Founder narrative positioning with cohesive LinkedIn & Instagram editorial templates.",
+      },
+    ],
     cta: "Choose Intermediate",
     href: "#briefing",
     background: "bg-[#EFE7DC]",
@@ -52,7 +92,29 @@ export const DEFAULT_TARIFF_PLANS: TariffPlan[] = [
     usdPrice: "$1,083–$2,707",
     cadence: "100K–250K Tier · Flagship",
     description:
-      "End-to-end flagship partnership spanning UI/UX token architecture, bespoke interactive engineering, personal branding, and growth.",
+      "All-inclusive creative & engineering partnership built end-to-end for compounding scale.",
+    features: [
+      {
+        title: "Graphic Design & UI/UX Tokens",
+        detail:
+          "Modular Figma design token architecture mapped cleanly into reusable production UI.",
+      },
+      {
+        title: "Bespoke Interactive Engineering",
+        detail:
+          "Full custom web application, scroll choreography, and 100% clean source handoff.",
+      },
+      {
+        title: "Executive Branding & Video Suite",
+        detail:
+          "End-to-end editorial refinement, flagship promo reels, and authority distribution.",
+      },
+      {
+        title: "Growth & Performance Marketing",
+        detail:
+          "Full-funnel acquisition, landing conversion optimization, and sustained search growth.",
+      },
+    ],
     cta: "Select Premium",
     href: "#briefing",
     background: "bg-[#F5EDE2]",
@@ -172,7 +234,7 @@ function PricingCard({
       whileHover="hover"
       transition={{ duration: 0.65, ease: "backInOut" }}
       variants={{ hover: { scale: 1.035 } }}
-      className={`relative min-h-[360px] sm:h-[395px] w-full max-w-[360px] overflow-hidden rounded-2xl p-6 sm:p-7 ${
+      className={`relative flex flex-col justify-between min-h-[540px] w-full max-w-[380px] overflow-hidden rounded-2xl p-6 sm:p-7 ${
         plan.background ?? "bg-[#FAF5EE]"
       } ${
         isSelected
@@ -191,7 +253,7 @@ function PricingCard({
           transition={{ duration: 0.65, ease: "backInOut" }}
           className="my-2 origin-top-left font-mono"
         >
-          <span className="block whitespace-nowrap text-3xl sm:text-[2.15rem] font-black tracking-[-0.04em] leading-none text-[#1E1815]">
+          <span className="block whitespace-nowrap text-3xl sm:text-[2.1rem] font-black tracking-[-0.04em] leading-none text-[#1E1815]">
             {displayPrice}
           </span>
           <span className="mt-2 block text-xs font-bold uppercase tracking-[0.14em] text-[#8B152B]">
@@ -199,15 +261,40 @@ function PricingCard({
           </span>
         </motion.div>
 
-        <p className="mt-4 text-sm sm:text-[15px] leading-relaxed font-medium text-[#5E4D45]">
+        <p className="mt-3 text-[13.5px] leading-relaxed font-medium text-[#5E4D45]">
           {plan.description}
         </p>
+
+        {/* Hierarchical "What's Included" Feature Breakdown */}
+        <div className="mt-5 pt-4 border-t border-[#1E1815]/10">
+          <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#8B152B]/85">
+            What&apos;s Included
+          </span>
+          <ul className="mt-3 space-y-3">
+            {plan.features.map((feat) => (
+              <li key={feat.title} className="flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8B152B]"
+                />
+                <div>
+                  <p className="text-[13px] font-bold leading-snug text-[#1E1815]">
+                    {feat.title}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] leading-[1.45] text-[#5E4D45]">
+                    {feat.detail}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <a
         href={plan.href ?? "#briefing"}
         onClick={onSelect}
-        className="mt-6 sm:mt-0 sm:absolute sm:bottom-5 sm:left-6 sm:right-6 relative z-20 inline-flex w-full sm:w-auto items-center justify-center rounded-xl border-2 border-[#8B152B] bg-[#8B152B] py-2.5 text-center font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#FAF5EE] transition-all duration-200 hover:bg-[#1E1815] hover:border-[#1E1815] focus:outline-none focus:ring-2 focus:ring-[#8B152B]/50"
+        className="mt-7 relative z-20 inline-flex w-full items-center justify-center rounded-xl border-2 border-[#8B152B] bg-[#8B152B] py-2.5 text-center font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#FAF5EE] transition-all duration-200 hover:bg-[#1E1815] hover:border-[#1E1815] focus:outline-none focus:ring-2 focus:ring-[#8B152B]/50"
       >
         {plan.cta} →
       </a>

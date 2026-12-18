@@ -204,8 +204,6 @@ const DEFAULT_COLUMNS: MarkerColumn[] = [
     links: [
       { label: "Instagram (@finaldrft.media)", href: "https://instagram.com/finaldrft.media" },
       { label: "LinkedIn", href: "https://www.linkedin.com/company/final-drft/posts/?feedView=all" },
-      { label: "GitHub", href: "https://github.com/Immanuel-k/Finaldrft" },
-      { label: "Drive Archive", href: "https://drive.google.com/drive/folders/195zoUOT6J302bCxD0C5RWdYtNfzhYlfH" },
     ],
   },
 ]
@@ -299,7 +297,6 @@ export function MarkerWordmarkFooter({
   const drag = useRef({ i: -1, gx: 0, gy: 0 })
   const [on, setOn] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [time, setTime] = useState("")
   const narrow = useNarrow(rootRef)
 
   const lay = layoutLines(narrow ? NARROW : WIDE)
@@ -324,27 +321,6 @@ export function MarkerWordmarkFooter({
     io.observe(el)
     return () => io.disconnect()
   }, [])
-
-  // Live clock
-  useEffect(() => {
-    const read = () => {
-      try {
-        setTime(
-          new Intl.DateTimeFormat("en-GB", {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-            timeZone,
-          }).format(new Date()),
-        )
-      } catch {
-        setTime("")
-      }
-    }
-    read()
-    const id = window.setInterval(read, 15000)
-    return () => window.clearInterval(id)
-  }, [timeZone])
 
   // Letters: damped springs toward the pointer
   useEffect(() => {
@@ -630,11 +606,6 @@ export function MarkerWordmarkFooter({
               </span>
             </button>
           </div>
-          <div>
-            <a className="mwf-link mwf-mailto" href={`mailto:${email}`}>
-              Open mail client →
-            </a>
-          </div>
           <span
             className="sr-only"
             style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}
@@ -642,17 +613,6 @@ export function MarkerWordmarkFooter({
           >
             {copied ? "Email address copied" : ""}
           </span>
-          {time ? (
-            <p className="mwf-time">
-              {time} {zoneLabel}
-            </p>
-          ) : null}
-          {availability ? (
-            <p className="mwf-avail">
-              <span className="mwf-dot" aria-hidden="true" />
-              {availability}
-            </p>
-          ) : null}
         </div>
       </div>
 
