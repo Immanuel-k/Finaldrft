@@ -18,7 +18,7 @@ export type TariffPlan = {
   variant?: 1 | 2 | 3;
 };
 
-const DEFAULT_PLANS: TariffPlan[] = [
+export const DEFAULT_TARIFF_PLANS: TariffPlan[] = [
   {
     id: "basic",
     label: "Basic",
@@ -66,8 +66,27 @@ const BG_COMPONENTS: Record<1 | 2 | 3, ComponentType> = {
   3: BGComponent3,
 };
 
-export function SquishyPricing({ plans = DEFAULT_PLANS }: { plans?: TariffPlan[] }) {
-  const [currency, setCurrency] = useState<CurrencyCode>("IND");
+export interface SquishyPricingProps {
+  plans?: TariffPlan[];
+  currency?: CurrencyCode;
+  onCurrencyChange?: (currency: CurrencyCode) => void;
+  selectedTierId?: string | null;
+  onSelectTier?: (tierId: string) => void;
+}
+
+export function SquishyPricing({
+  plans = DEFAULT_TARIFF_PLANS,
+  currency: controlledCurrency,
+  onCurrencyChange,
+  selectedTierId,
+  onSelectTier,
+}: SquishyPricingProps) {
+  const [internalCurrency, setInternalCurrency] = useState<CurrencyCode>("IND");
+  const currency = controlledCurrency ?? internalCurrency;
+  const setCurrency = (code: CurrencyCode) => {
+    setInternalCurrency(code);
+    onCurrencyChange?.(code);
+  };
 
   return (
     <section
@@ -117,7 +136,13 @@ export function SquishyPricing({ plans = DEFAULT_PLANS }: { plans?: TariffPlan[]
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 justify-items-center">
           {plans.map((plan) => (
-            <PricingCard key={plan.id} plan={plan} currency={currency} />
+            <PricingCard
+              key={plan.id}
+              plan={plan}
+              currency={currency}
+              isSelected={selectedTierId === plan.id}
+              onSelect={() => onSelectTier?.(plan.id)}
+            />
           ))}
         </div>
       </div>
@@ -128,7 +153,17 @@ export function SquishyPricing({ plans = DEFAULT_PLANS }: { plans?: TariffPlan[]
 export const Component = SquishyPricing;
 export default SquishyPricing;
 
-function PricingCard({ plan, currency }: { plan: TariffPlan; currency: CurrencyCode }) {
+function PricingCard({
+  plan,
+  currency,
+  isSelected,
+  onSelect,
+}: {
+  plan: TariffPlan;
+  currency: CurrencyCode;
+  isSelected?: boolean;
+  onSelect?: () => void;
+}) {
   const BGComponent = BG_COMPONENTS[plan.variant ?? 1];
   const displayPrice = currency === "IND" ? plan.indPrice : plan.usdPrice;
 
@@ -139,7 +174,11 @@ function PricingCard({ plan, currency }: { plan: TariffPlan; currency: CurrencyC
       variants={{ hover: { scale: 1.035 } }}
       className={`relative min-h-[360px] sm:h-[395px] w-full max-w-[360px] overflow-hidden rounded-2xl p-6 sm:p-7 ${
         plan.background ?? "bg-[#FAF5EE]"
-      } border border-[#FAF5EE]/30 shadow-[0_24px_54px_-20px_rgba(30,6,12,0.48)] transition-shadow will-change-transform`}
+      } ${
+        isSelected
+          ? "border-2 border-[#FAF5EE] ring-2 ring-[#8B152B]/60"
+          : "border border-[#FAF5EE]/30"
+      } shadow-[0_24px_54px_-20px_rgba(30,6,12,0.48)] transition-shadow will-change-transform`}
     >
       <div className="relative z-10 text-[#1E1815]">
         <span className="mb-4 inline-block w-fit rounded-full bg-[#8B152B]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8B152B] border border-[#8B152B]/20">
@@ -166,7 +205,8 @@ function PricingCard({ plan, currency }: { plan: TariffPlan; currency: CurrencyC
       </div>
 
       <a
-        href={plan.href ?? "mailto:media.finaldrft@gmail.com"}
+        href={plan.href ?? "#briefing"}
+        onClick={onSelect}
         className="mt-6 sm:mt-0 sm:absolute sm:bottom-5 sm:left-6 sm:right-6 relative z-20 inline-flex w-full sm:w-auto items-center justify-center rounded-xl border-2 border-[#8B152B] bg-[#8B152B] py-2.5 text-center font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#FAF5EE] transition-all duration-200 hover:bg-[#1E1815] hover:border-[#1E1815] focus:outline-none focus:ring-2 focus:ring-[#8B152B]/50"
       >
         {plan.cta} →

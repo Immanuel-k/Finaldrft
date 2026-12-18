@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Calendar, CheckCircle2, ChevronDown, Mail } from "lucide-react";
+import { ArrowUpRight, Calendar, CheckCircle2, ChevronDown, Lock, Mail } from "lucide-react";
+import { DEFAULT_TARIFF_PLANS, type CurrencyCode } from "@/components/ui/squishy-pricing";
 
 const BRIEFING_SERVICES = [
   "Web Development",
@@ -13,33 +14,64 @@ const BRIEFING_SERVICES = [
   "Full Studio Package",
 ];
 
-const TIME_SLOTS = [
-  "Morning · 10:00 IST",
-  "Afternoon · 15:00 IST",
-  "Evening · 19:00 IST",
-  "Async Scope First",
-];
+export interface ScheduleBriefingProps {
+  currency?: CurrencyCode;
+  onCurrencyChange?: (currency: CurrencyCode) => void;
+  selectedTierId?: string | null;
+  onSelectTier?: (tierId: string) => void;
+}
 
-export function ScheduleBriefing() {
+export function ScheduleBriefing({
+  currency: controlledCurrency,
+  onCurrencyChange,
+  selectedTierId: controlledTierId,
+  onSelectTier,
+}: ScheduleBriefingProps = {}) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
-  const [slot, setSlot] = useState(TIME_SLOTS[0]);
+  const [internalCurrency, setInternalCurrency] = useState<CurrencyCode>("IND");
+  const [internalTierId, setInternalTierId] = useState<string | null>(null);
   const [selectedService, setSelectedService] = useState<string>(BRIEFING_SERVICES[0]);
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "sent">("idle");
   const [error, setError] = useState("");
 
+  const currency = controlledCurrency ?? internalCurrency;
+  const activeTierId = controlledTierId !== undefined ? controlledTierId : internalTierId;
+  const activePlan = DEFAULT_TARIFF_PLANS.find((p) => p.id === activeTierId) ?? null;
+
+  const handleCurrency = (code: CurrencyCode) => {
+    setInternalCurrency(code);
+    onCurrencyChange?.(code);
+  };
+
+  const handleSelectTier = (id: string) => {
+    setInternalTierId(id);
+    onSelectTier?.(id);
+    if (error.includes("pricing tier")) setError("");
+  };
+
+  const activePrice = activePlan
+    ? currency === "IND"
+      ? activePlan.indPrice
+      : activePlan.usdPrice
+    : "";
+
+  const activeBudgetSummary = activePlan
+    ? `${activePlan.label} — ${activePrice} (${currency} Fixed)`
+    : "";
+
   const buildMailtoHref = () => {
     const subject = encodeURIComponent(
-      `FINALDRFT Studio Briefing — ${name.trim() || "New Inquiry"} (${slot})`
+      `FINALDRFT Studio Briefing — ${name.trim() || "New Inquiry"} (${activePlan?.label ?? "Tariff"} · ${activePrice})`
     );
     const body = encodeURIComponent(
       [
         `Name: ${name.trim()}`,
         `Email: ${email.trim()}`,
         `Company / Handle: ${company.trim() || "N/A"}`,
-        `Preferred Slot: ${slot}`,
+        `Pricing Tier (Fixed): ${activeBudgetSummary}`,
         `Service Needed: ${selectedService}`,
         "",
         "Project Scope & Timeline (Optional):",
@@ -53,6 +85,10 @@ export function ScheduleBriefing() {
     e.preventDefault();
     setError("");
 
+    if (!activePlan) {
+      setError("Please select a fixed pricing tier (Basic, Intermediate, or Premium).");
+      return;
+    }
     if (name.trim().length < 2) {
       setError("Please enter your name (at least 2 characters).");
       return;
@@ -76,7 +112,7 @@ export function ScheduleBriefing() {
           email: email.trim(),
           company: company.trim(),
           services: [selectedService],
-          budget: slot,
+          budget: activeBudgetSummary,
           message: message.trim() || "Optional project scope omitted — briefing scheduled.",
         }),
       });
@@ -157,7 +193,7 @@ export function ScheduleBriefing() {
                   </h3>
                   <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-[#4A3B34]">
                     Thank you, <span className="font-semibold text-[#1E1815]">{name}</span>. Your briefing scope for{" "}
-                    <span className="font-semibold text-[#8B152B]">{selectedService}</span> ({slot}) has been logged.
+                    <span className="font-semibold text-[#8B152B]">{selectedService}</span> ({activeBudgetSummary}) has been logged.
                   </p>
                   <div className="mt-6 flex flex-wrap gap-3">
                     <a
@@ -206,29 +242,95 @@ export function ScheduleBriefing() {
                     </div>
                   </div>
 
-                  {/* Preferred Slot */}
+                  {/* Compulsory Fixed Pricing Tier Selector */}
                   <div>
-                    <label className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C4940]">
-                      Preferred Window
-                    </label>
-                    <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {TIME_SLOTS.map((option) => {
-                        const active = slot === option;
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C4940]">
+                        Pricing <span className="text-[#8B152B]">*</span>
+                      </label>
+                      <div
+                        role="group"
+                        aria-label="Briefing pricing currency"
+                        className="inline-flex items-center rounded-full border border-[#1E1815]/15 bg-[#FAF5EE] p-0.5"
+                      >
+                        {(["IND", "USD"] as const).map((code) => {
+                          const active = currency === code;
+                          return (
+                            <button
+                              key={code}
+                              type="button"
+                              onClick={() => handleCurrency(code)}
+                              className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] transition-colors ${
+                                active
+                                  ? "bg-[#3B0510] text-[#FAF5EE]"
+                                  : "text-[#5C4940] hover:text-[#1E1815]"
+                              }`}
+                            >
+                              {code}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5 grid grid-cols-3 gap-2">
+                      {DEFAULT_TARIFF_PLANS.map((plan) => {
+                        const active = activeTierId === plan.id;
                         return (
                           <button
-                            key={option}
+                            key={plan.id}
                             type="button"
-                            onClick={() => setSlot(option)}
-                            className={`rounded-xl px-3 py-2 text-[11px] font-semibold transition-all text-center ${
+                            onClick={() => handleSelectTier(plan.id)}
+                            aria-pressed={active}
+                            className={`rounded-xl px-3 py-2.5 text-xs font-bold tracking-[0.02em] transition-all text-center ${
                               active
                                 ? "bg-[#8B152B] text-[#FAF5EE] shadow-sm"
-                                : "border border-[#1E1815]/15 bg-[#FAF5EE]/75 text-[#4A3B34] hover:border-[#8B152B]/40"
+                                : "border border-[#1E1815]/15 bg-[#FAF5EE]/75 text-[#4A3B34] hover:border-[#8B152B]/40 hover:text-[#1E1815]"
                             }`}
                           >
-                            {option}
+                            {plan.label}
                           </button>
                         );
                       })}
+                    </div>
+
+                    {/* Fixed Locked Price Display */}
+                    <div
+                      className={`mt-2.5 flex items-center justify-between gap-3 rounded-xl px-4 py-3 ${
+                        activePlan
+                          ? "border border-[#8B152B]/30 bg-[#FAF5EE]"
+                          : "border border-dashed border-[#1E1815]/20 bg-[#FAF5EE]/60"
+                      }`}
+                    >
+                      {activePlan ? (
+                        <>
+                          <div className="flex items-center gap-2">
+                            <Lock className="h-3.5 w-3.5 shrink-0 text-[#8B152B]" />
+                            <div>
+                              <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#8B152B]">
+                                Fixed Tier · {activePlan.label}
+                              </span>
+                              <span className="block text-[11px] font-medium text-[#5C4940]">
+                                {activePlan.cadence}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="text-right font-mono">
+                            <span className="block text-base sm:text-lg font-black tracking-tight text-[#1E1815]">
+                              {activePrice}
+                            </span>
+                            <span className="block text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7A655A]">
+                              {currency === "IND"
+                                ? `${activePlan.usdPrice} USD`
+                                : `${activePlan.indPrice} IND`}
+                            </span>
+                          </div>
+                        </>
+                      ) : (
+                        <span className="text-xs font-medium text-[#6D5A50]">
+                          Click Basic, Intermediate, or Premium above to display fixed pricing (required).
+                        </span>
+                      )}
                     </div>
                   </div>
 

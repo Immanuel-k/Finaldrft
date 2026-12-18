@@ -16,7 +16,7 @@ import { ScrollableHeroPortfolio } from "@/components/ui/scrollable-hero-portfol
 import { CardDeal, type DealCard } from "@/components/ui/card-deal";
 import GlassFolder, { type FolderFile } from "@/components/ui/glass-folder-cards";
 import CurtainSplitHero from "@/components/ui/curtain-split-hero";
-import { SquishyPricing } from "@/components/ui/squishy-pricing";
+import { SquishyPricing, type CurrencyCode } from "@/components/ui/squishy-pricing";
 import { ScheduleBriefing } from "@/components/ui/schedule-briefing";
 import { MarkerWordmarkFooter } from "@/components/ui/marker-wordmark-footer";
 import { SlideTabs } from "@/components/ui/slide-tabs";
@@ -233,6 +233,8 @@ const SERVICE_CARDS: DealCard[] = SERVICES.map((service) => {
 
 export default function Home() {
   const [introDone, setIntroDone] = useState(false);
+  const [tariffCurrency, setTariffCurrency] = useState<CurrencyCode>("IND");
+  const [selectedTierId, setSelectedTierId] = useState<string | null>(null);
 
   const { scrollY } = useScroll();
   const bioOpacity = useTransform(scrollY, [0, 140], [1, 0]);
@@ -436,11 +438,21 @@ export default function Home() {
 
         {/* 7. Tariffs — Squishy Pricing Cards for All Services */}
         <section id="tariffs" className="relative w-full">
-          <SquishyPricing />
+          <SquishyPricing
+            currency={tariffCurrency}
+            onCurrencyChange={setTariffCurrency}
+            selectedTierId={selectedTierId}
+            onSelectTier={setSelectedTierId}
+          />
         </section>
 
         {/* 8. Schedule Briefing — Studio Discovery & Scope Intake */}
-        <ScheduleBriefing />
+        <ScheduleBriefing
+          currency={tariffCurrency}
+          onCurrencyChange={setTariffCurrency}
+          selectedTierId={selectedTierId}
+          onSelectTier={setSelectedTierId}
+        />
       </main>
 
       {/* 9. Interactive Marker Wordmark Footer */}
