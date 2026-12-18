@@ -24,12 +24,10 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!message || typeof message !== "string" || message.trim().length < 10) {
-      return NextResponse.json(
-        { success: false, error: "Please describe your project in at least 10 characters." },
-        { status: 400 }
-      );
-    }
+    const leadMessage =
+      typeof message === "string" && message.trim().length > 0
+        ? message.trim()
+        : "Optional project scope omitted — briefing scheduled.";
 
     const leadServices = Array.isArray(services) && services.length > 0 ? services : ["General Inquiry"];
     const leadCompany = company ? company.trim() : "N/A";
@@ -44,7 +42,7 @@ export async function POST(request: Request) {
       company: leadCompany,
       services: leadServices,
       budget: leadBudget,
-      message: message.trim(),
+      message: leadMessage,
       timestamp: new Date().toISOString(),
     };
 
@@ -122,12 +120,59 @@ export async function POST(request: Request) {
       }
     }
 
+    // 4. WhatsApp Dispatch to +91 84386 56943 (918438656943)
+    const whatsappPhone = process.env.WHATSAPP_PHONE || "918438656943";
+    const whatsappText = [
+      `*New FINALDRFT Briefing Request (${newLead.id})*`,
+      `Name: ${newLead.name}`,
+      `Email: ${newLead.email}`,
+      `Company: ${newLead.company}`,
+      `Service Needed: ${newLead.services.join(", ")}`,
+      `Pricing Tier: ${newLead.budget}`,
+      `Scope: ${newLead.message}`,
+    ].join("\n");
+    const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(whatsappText)}`;
+
+    let whatsappSent = false;
+    const callmebotKey = process.env.CALLMEBOT_APIKEY?.trim();
+    const webhookUrl = process.env.WHATSAPP_WEBHOOK_URL?.trim();
+
+    if (callmebotKey) {
+      try {
+        const cbRes = await fetch(
+          `https://api.callmebot.com/whatsapp.php?phone=${whatsappPhone}&text=${encodeURIComponent(whatsappText)}&apikey=${encodeURIComponent(callmebotKey)}`,
+          { method: "GET" }
+        );
+        whatsappSent = cbRes.ok;
+      } catch (waErr) {
+        console.warn("CallMeBot dispatch note:", waErr);
+      }
+    } else if (webhookUrl) {
+      try {
+        const whRes = await fetch(webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            to: `+${whatsappPhone}`,
+            leadId: newLead.id,
+            text: whatsappText,
+            lead: newLead,
+          }),
+        });
+        whatsappSent = whRes.ok;
+      } catch (whErr) {
+        console.warn("WhatsApp webhook dispatch note:", whErr);
+      }
+    }
+
     return NextResponse.json(
       {
         success: true,
-        message: "Thank you for reaching out! Your message has been sent to media.finaldrft@gmail.com and saved to Firebase.",
+        message: "Your briefing request has been prepared for WhatsApp (+91 84386 56943) and media.finaldrft@gmail.com.",
         leadId: newLead.id,
         emailSent,
+        whatsappSent,
+        whatsappUrl,
         firebaseSaved,
         summary: {
           client: newLead.name,

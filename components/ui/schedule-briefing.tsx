@@ -1,8 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Calendar, CheckCircle2, ChevronDown, Lock, Mail } from "lucide-react";
+import { ArrowUpRight, Calendar, CheckCircle2, ChevronDown, Lock, Mail, MessageCircle } from "lucide-react";
 import { DEFAULT_TARIFF_PLANS, type CurrencyCode } from "@/components/ui/squishy-pricing";
+
+const WHATSAPP_NUMBER = "918438656943";
+const STUDIO_EMAIL = "media.finaldrft@gmail.com";
 
 const BRIEFING_SERVICES = [
   "Web Development",
@@ -35,6 +38,8 @@ export function ScheduleBriefing({
   const [selectedService, setSelectedService] = useState<string>(BRIEFING_SERVICES[0]);
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "sent">("idle");
+  const [emailDelivered, setEmailDelivered] = useState(false);
+  const [whatsappDelivered, setWhatsappDelivered] = useState(false);
   const [error, setError] = useState("");
 
   const currency = controlledCurrency ?? internalCurrency;
@@ -62,23 +67,28 @@ export function ScheduleBriefing({
     ? `${activePlan.label} — ${activePrice} (${currency} Fixed)`
     : "";
 
+  const buildBriefText = () =>
+    [
+      "FINALDRFT Studio Briefing Request",
+      `Name: ${name.trim()}`,
+      `Email: ${email.trim()}`,
+      `Company / Handle: ${company.trim() || "N/A"}`,
+      `Service Needed: ${selectedService}`,
+      `Pricing Tier (Fixed): ${activeBudgetSummary}`,
+      "",
+      "Project Scope & Timeline (Optional):",
+      message.trim() || "Not provided",
+    ].join("\n");
+
+  const buildWhatsappHref = () =>
+    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildBriefText())}`;
+
   const buildMailtoHref = () => {
     const subject = encodeURIComponent(
       `FINALDRFT Studio Briefing — ${name.trim() || "New Inquiry"} (${activePlan?.label ?? "Tariff"} · ${activePrice})`
     );
-    const body = encodeURIComponent(
-      [
-        `Name: ${name.trim()}`,
-        `Email: ${email.trim()}`,
-        `Company / Handle: ${company.trim() || "N/A"}`,
-        `Pricing Tier (Fixed): ${activeBudgetSummary}`,
-        `Service Needed: ${selectedService}`,
-        "",
-        "Project Scope & Timeline (Optional):",
-        message.trim() || "Not provided",
-      ].join("\n")
-    );
-    return `mailto:media.finaldrft@gmail.com?subject=${subject}&body=${body}`;
+    const body = encodeURIComponent(buildBriefText());
+    return `mailto:${STUDIO_EMAIL}?subject=${subject}&body=${body}`;
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -98,33 +108,75 @@ export function ScheduleBriefing({
       return;
     }
 
+    // Open WhatsApp immediately inside user submit gesture so browsers don't block it
+    const waHref = buildWhatsappHref();
+    window.open(waHref, "_blank", "noopener,noreferrer");
+
     setStatus("submitting");
+    setEmailDelivered(false);
+    setWhatsappDelivered(false);
+
+    const payload = {
+      name: name.trim(),
+      email: email.trim(),
+      company: company.trim(),
+      services: [selectedService],
+      budget: activeBudgetSummary,
+      message: message.trim() || "Optional project scope omitted — briefing scheduled.",
+    };
+
+    let mailOk = false;
+    let waApiOk = false;
 
     try {
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 3000);
+      const timeoutId = window.setTimeout(() => controller.abort(), 3500);
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          company: company.trim(),
-          services: [selectedService],
-          budget: activeBudgetSummary,
-          message: message.trim() || "Optional project scope omitted — briefing scheduled.",
-        }),
+        body: JSON.stringify(payload),
       });
       window.clearTimeout(timeoutId);
 
-      if (!res.ok) {
-        window.location.href = buildMailtoHref();
+      if (res.ok) {
+        const data = await res.json();
+        mailOk = Boolean(data?.emailSent);
+        waApiOk = Boolean(data?.whatsappSent);
       }
     } catch {
-      window.location.href = buildMailtoHref();
+      /* fallback below */
     }
 
+    // Fallback zero-server Gmail relay via FormSubmit if SMTP_PASS is not configured on Vercel
+    if (!mailOk) {
+      try {
+        const fsRes = await fetch(`https://formsubmit.co/ajax/${STUDIO_EMAIL}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            _subject: `FINALDRFT Studio Briefing — ${payload.name} (${activePlan.label})`,
+            _replyto: payload.email,
+            _template: "table",
+            Name: payload.name,
+            Email: payload.email,
+            Company: payload.company || "N/A",
+            Service: selectedService,
+            "Pricing Tier": activeBudgetSummary,
+            "Scope & Timeline": payload.message,
+          }),
+        });
+        mailOk = fsRes.ok;
+      } catch {
+        mailOk = false;
+      }
+    }
+
+    setEmailDelivered(mailOk);
+    setWhatsappDelivered(waApiOk);
     setStatus("sent");
   };
 
@@ -167,14 +219,27 @@ export function ScheduleBriefing({
                 </p>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-[#1E1815]/10">
+              <div className="mt-8 space-y-2.5 pt-6 border-t border-[#1E1815]/10">
                 <a
-                  href="mailto:media.finaldrft@gmail.com"
+                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-2xl border border-[#1E1815]/10 bg-[#FAF5EE]/80 px-4 py-3 text-xs sm:text-sm font-semibold text-[#1E1815] transition-colors hover:border-[#8B152B]/40 hover:bg-[#FAF5EE]"
+                >
+                  <span className="flex items-center gap-2.5 truncate">
+                    <MessageCircle className="h-4 w-4 shrink-0 text-[#8B152B]" />
+                    <span className="truncate">WhatsApp · +91 84386 56943</span>
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#8B152B]" />
+                </a>
+
+                <a
+                  href={`mailto:${STUDIO_EMAIL}`}
                   className="flex items-center justify-between rounded-2xl border border-[#1E1815]/10 bg-[#FAF5EE]/80 px-4 py-3 text-xs sm:text-sm font-semibold text-[#1E1815] transition-colors hover:border-[#8B152B]/40 hover:bg-[#FAF5EE]"
                 >
                   <span className="flex items-center gap-2.5 truncate">
                     <Mail className="h-4 w-4 shrink-0 text-[#8B152B]" />
-                    <span className="truncate">media.finaldrft@gmail.com</span>
+                    <span className="truncate">{STUDIO_EMAIL}</span>
                   </span>
                   <ArrowUpRight className="h-4 w-4 shrink-0 text-[#8B152B]" />
                 </a>
@@ -192,16 +257,30 @@ export function ScheduleBriefing({
                     Briefing Prepared.
                   </h3>
                   <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-[#4A3B34]">
-                    Thank you, <span className="font-semibold text-[#1E1815]">{name}</span>. Your briefing scope for{" "}
-                    <span className="font-semibold text-[#8B152B]">{selectedService}</span> ({activeBudgetSummary}) has been logged.
+                    Thank you, <span className="font-semibold text-[#1E1815]">{name}</span>. Your briefing for{" "}
+                    <span className="font-semibold text-[#8B152B]">{selectedService}</span> ({activeBudgetSummary}) is ready for{" "}
+                    <span className="font-semibold text-[#1E1815]">+91 84386 56943</span> and{" "}
+                    <span className="font-semibold text-[#1E1815]">{STUDIO_EMAIL}</span>
+                    {emailDelivered ? " (email sent directly)." : "."}
+                    {whatsappDelivered ? " WhatsApp alert sent." : ""}
                   </p>
                   <div className="mt-6 flex flex-wrap gap-3">
                     <a
-                      href={buildMailtoHref()}
+                      href={buildWhatsappHref()}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-full bg-[#3B0510] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#FAF5EE] transition-colors hover:bg-[#5A0919]"
                     >
-                      <span>Open in Mail App</span>
+                      <MessageCircle className="h-4 w-4" />
+                      <span>Send via WhatsApp</span>
                       <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                    <a
+                      href={buildMailtoHref()}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#8B152B]/30 bg-[#8B152B]/10 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#8B152B] transition-colors hover:bg-[#8B152B] hover:text-[#FAF5EE]"
+                    >
+                      <Mail className="h-4 w-4" />
+                      <span>Send via Gmail</span>
                     </a>
                     <button
                       type="button"
