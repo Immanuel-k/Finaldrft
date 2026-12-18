@@ -1,12 +1,15 @@
 "use client";
 
-import type { ComponentType } from "react";
+import { useState, type ComponentType } from "react";
 import { motion } from "framer-motion";
+
+export type CurrencyCode = "IND" | "USD";
 
 export type TariffPlan = {
   id: string;
   label: string;
-  price: string;
+  indPrice: string;
+  usdPrice: string;
   cadence: string;
   description: string;
   cta: string;
@@ -17,76 +20,43 @@ export type TariffPlan = {
 
 const DEFAULT_PLANS: TariffPlan[] = [
   {
-    id: "seo",
-    label: "SEO & Search Growth",
-    price: "$1,200",
-    cadence: "/ Month",
+    id: "basic",
+    label: "Basic",
+    indPrice: "₹15k–35k",
+    usdPrice: "$162–$379",
+    cadence: "15K–35K Tier · Foundation",
     description:
-      "Technical architecture, high-intent keyword clusters, and schema optimization for compounding organic traffic.",
-    cta: "Start SEO Sprint",
-    href: "mailto:media.finaldrft@gmail.com?subject=Tariff%20Inquiry%20-%20SEO%20%26%20Search%20Growth",
+      "Essential creative refinement, brand positioning foundations, or a sharp single-flow launch build to establish authority fast.",
+    cta: "Start Basic",
+    href: "#briefing",
     background: "bg-[#FAF5EE]",
     variant: 1,
   },
   {
-    id: "branding",
-    label: "Personal Branding",
-    price: "$1,500",
-    cadence: "/ Month",
+    id: "intermediate",
+    label: "Intermediate",
+    indPrice: "₹50k–100k",
+    usdPrice: "$541–$1,083",
+    cadence: "50K–100K Tier · Growth",
     description:
-      "Founder positioning, executive editorial voice, and authority distribution built across key leadership channels.",
-    cta: "Build Authority",
-    href: "mailto:media.finaldrft@gmail.com?subject=Tariff%20Inquiry%20-%20Personal%20Branding",
+      "Custom responsive web experience paired with SEO architecture, narrative polish, and conversion-ready brand systems.",
+    cta: "Choose Intermediate",
+    href: "#briefing",
     background: "bg-[#EFE7DC]",
     variant: 2,
   },
   {
-    id: "editing",
-    label: "Editing & Refinement",
-    price: "$950",
-    cadence: "/ Month",
+    id: "premium",
+    label: "Premium",
+    indPrice: "₹100k–250k",
+    usdPrice: "$1,083–$2,707",
+    cadence: "100K–250K Tier · Flagship",
     description:
-      "High-precision narrative editing, launch copy polish, and visual storytelling that holds audience attention.",
-    cta: "Refine Content",
-    href: "mailto:media.finaldrft@gmail.com?subject=Tariff%20Inquiry%20-%20Editing%20%26%20Refinement",
+      "End-to-end flagship partnership spanning UI/UX token architecture, bespoke interactive engineering, personal branding, and growth.",
+    cta: "Select Premium",
+    href: "#briefing",
     background: "bg-[#F5EDE2]",
     variant: 3,
-  },
-  {
-    id: "web",
-    label: "Web Development",
-    price: "$2,800",
-    cadence: "/ Build",
-    description:
-      "Custom responsive websites and Next.js applications engineered for tactile motion, speed, and zero template bloat.",
-    cta: "Launch Custom Build",
-    href: "mailto:media.finaldrft@gmail.com?subject=Tariff%20Inquiry%20-%20Web%20Development",
-    background: "bg-[#EFE7DC]",
-    variant: 2,
-  },
-  {
-    id: "growth",
-    label: "Growth Marketing",
-    price: "$1,800",
-    cadence: "/ Month",
-    description:
-      "Full-funnel acquisition, retention loops, and landing conversion optimization engineered for qualified pipeline.",
-    cta: "Scale Pipeline",
-    href: "mailto:media.finaldrft@gmail.com?subject=Tariff%20Inquiry%20-%20Growth%20Marketing",
-    background: "bg-[#FAF5EE]",
-    variant: 3,
-  },
-  {
-    id: "design",
-    label: "Graphic & UI/UX Tokens",
-    price: "$2,200",
-    cadence: "/ System",
-    description:
-      "Cohesive visual brand identities and modular Figma design token systems mapped cleanly into production code.",
-    cta: "Craft System",
-    href: "mailto:media.finaldrft@gmail.com?subject=Tariff%20Inquiry%20-%20Graphic%20%26%20UI%2FUX%20Tokens",
-    background: "bg-[#F5EDE2]",
-    variant: 1,
   },
 ];
 
@@ -97,6 +67,8 @@ const BG_COMPONENTS: Record<1 | 2 | 3, ComponentType> = {
 };
 
 export function SquishyPricing({ plans = DEFAULT_PLANS }: { plans?: TariffPlan[] }) {
+  const [currency, setCurrency] = useState<CurrencyCode>("IND");
+
   return (
     <section
       className="relative w-full bg-[#3B0510] px-4 sm:px-8 py-24 sm:py-32"
@@ -116,11 +88,36 @@ export function SquishyPricing({ plans = DEFAULT_PLANS }: { plans?: TariffPlan[]
           <p className="mt-3 max-w-md text-sm sm:text-base font-medium text-[#FAF5EE]/80">
             Clear scopes designed around one studio standard: every penny invested, never wasted.
           </p>
+
+          {/* IND / USD Currency Selector */}
+          <div
+            role="group"
+            aria-label="Select currency"
+            className="mt-6 inline-flex items-center rounded-full border border-[#FAF5EE]/25 bg-[#210208]/85 p-1 shadow-[0_10px_28px_-10px_rgba(12,1,4,0.65)]"
+          >
+            {(["IND", "USD"] as const).map((code) => {
+              const active = currency === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setCurrency(code)}
+                  className={`rounded-full px-5 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.14em] transition-all ${
+                    active
+                      ? "bg-[#FAF5EE] text-[#2B030C] shadow-sm"
+                      : "text-[#FAF5EE]/85 hover:text-[#FAF5EE]"
+                  }`}
+                >
+                  {code}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 justify-items-center">
           {plans.map((plan) => (
-            <PricingCard key={plan.id} plan={plan} />
+            <PricingCard key={plan.id} plan={plan} currency={currency} />
           ))}
         </div>
       </div>
@@ -131,14 +128,16 @@ export function SquishyPricing({ plans = DEFAULT_PLANS }: { plans?: TariffPlan[]
 export const Component = SquishyPricing;
 export default SquishyPricing;
 
-function PricingCard({ plan }: { plan: TariffPlan }) {
+function PricingCard({ plan, currency }: { plan: TariffPlan; currency: CurrencyCode }) {
   const BGComponent = BG_COMPONENTS[plan.variant ?? 1];
+  const displayPrice = currency === "IND" ? plan.indPrice : plan.usdPrice;
+
   return (
     <motion.div
       whileHover="hover"
       transition={{ duration: 0.65, ease: "backInOut" }}
       variants={{ hover: { scale: 1.035 } }}
-      className={`relative min-h-[350px] sm:h-[395px] w-full max-w-[360px] overflow-hidden rounded-2xl p-6 sm:p-7 ${
+      className={`relative min-h-[360px] sm:h-[395px] w-full max-w-[360px] overflow-hidden rounded-2xl p-6 sm:p-7 ${
         plan.background ?? "bg-[#FAF5EE]"
       } border border-[#FAF5EE]/30 shadow-[0_24px_54px_-20px_rgba(30,6,12,0.48)] transition-shadow will-change-transform`}
     >
@@ -148,16 +147,16 @@ function PricingCard({ plan }: { plan: TariffPlan }) {
         </span>
 
         <motion.div
-          initial={{ scale: 0.92 }}
+          initial={{ scale: 0.94 }}
           variants={{ hover: { scale: 1 } }}
           transition={{ duration: 0.65, ease: "backInOut" }}
           className="my-2 origin-top-left font-mono"
         >
-          <span className="block text-4xl sm:text-5xl font-black tracking-[-0.04em] leading-none text-[#1E1815]">
-            {plan.price}
+          <span className="block whitespace-nowrap text-3xl sm:text-[2.15rem] font-black tracking-[-0.04em] leading-none text-[#1E1815]">
+            {displayPrice}
           </span>
-          <span className="mt-1 block text-sm font-bold uppercase tracking-[0.14em] text-[#8B152B]">
-            {plan.cadence}
+          <span className="mt-2 block text-xs font-bold uppercase tracking-[0.14em] text-[#8B152B]">
+            {currency} · {plan.cadence}
           </span>
         </motion.div>
 

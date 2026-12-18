@@ -1,15 +1,16 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Calendar, CheckCircle2, Clock, Mail, Sparkles } from "lucide-react";
+import { ArrowUpRight, Calendar, CheckCircle2, ChevronDown, Mail } from "lucide-react";
 
-const BRIEFING_DISCIPLINES = [
+const BRIEFING_SERVICES = [
+  "Web Development",
   "SEO & Search Growth",
   "Personal Branding",
   "Editing & Refinement",
-  "Web Development",
   "Growth Marketing",
   "Graphic & UI/UX Tokens",
+  "Full Studio Package",
 ];
 
 const TIME_SLOTS = [
@@ -24,20 +25,10 @@ export function ScheduleBriefing() {
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [slot, setSlot] = useState(TIME_SLOTS[0]);
-  const [selectedServices, setSelectedServices] = useState<string[]>(["Web Development"]);
+  const [selectedService, setSelectedService] = useState<string>(BRIEFING_SERVICES[0]);
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "sent">("idle");
   const [error, setError] = useState("");
-
-  const toggleService = (item: string) => {
-    setSelectedServices((prev) =>
-      prev.includes(item)
-        ? prev.length > 1
-          ? prev.filter((s) => s !== item)
-          : prev
-        : [...prev, item]
-    );
-  };
 
   const buildMailtoHref = () => {
     const subject = encodeURIComponent(
@@ -49,10 +40,10 @@ export function ScheduleBriefing() {
         `Email: ${email.trim()}`,
         `Company / Handle: ${company.trim() || "N/A"}`,
         `Preferred Slot: ${slot}`,
-        `Disciplines: ${selectedServices.join(", ")}`,
+        `Service Needed: ${selectedService}`,
         "",
-        "Project Scope:",
-        message.trim(),
+        "Project Scope & Timeline (Optional):",
+        message.trim() || "Not provided",
       ].join("\n")
     );
     return `mailto:media.finaldrft@gmail.com?subject=${subject}&body=${body}`;
@@ -70,10 +61,6 @@ export function ScheduleBriefing() {
       setError("Please provide a valid email address.");
       return;
     }
-    if (message.trim().length < 10) {
-      setError("Share a few lines about your timeline or goals (at least 10 characters).");
-      return;
-    }
 
     setStatus("submitting");
 
@@ -88,9 +75,9 @@ export function ScheduleBriefing() {
           name: name.trim(),
           email: email.trim(),
           company: company.trim(),
-          services: selectedServices,
+          services: [selectedService],
           budget: slot,
-          message: message.trim(),
+          message: message.trim() || "Optional project scope omitted — briefing scheduled.",
         }),
       });
       window.clearTimeout(timeoutId);
@@ -144,7 +131,7 @@ export function ScheduleBriefing() {
                 </p>
               </div>
 
-              <div className="mt-8 space-y-3 pt-6 border-t border-[#1E1815]/10">
+              <div className="mt-8 pt-6 border-t border-[#1E1815]/10">
                 <a
                   href="mailto:media.finaldrft@gmail.com"
                   className="flex items-center justify-between rounded-2xl border border-[#1E1815]/10 bg-[#FAF5EE]/80 px-4 py-3 text-xs sm:text-sm font-semibold text-[#1E1815] transition-colors hover:border-[#8B152B]/40 hover:bg-[#FAF5EE]"
@@ -155,17 +142,6 @@ export function ScheduleBriefing() {
                   </span>
                   <ArrowUpRight className="h-4 w-4 shrink-0 text-[#8B152B]" />
                 </a>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#5C4940]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5 text-[#8B152B]" />
-                    Reply under 24h · IST
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-[#8B152B]" />
-                    25 Min Session
-                  </span>
-                </div>
               </div>
             </div>
 
@@ -181,7 +157,7 @@ export function ScheduleBriefing() {
                   </h3>
                   <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-[#4A3B34]">
                     Thank you, <span className="font-semibold text-[#1E1815]">{name}</span>. Your briefing scope for{" "}
-                    <span className="font-semibold text-[#8B152B]">{selectedServices.join(", ")}</span> ({slot}) has been logged.
+                    <span className="font-semibold text-[#8B152B]">{selectedService}</span> ({slot}) has been logged.
                   </p>
                   <div className="mt-6 flex flex-wrap gap-3">
                     <a
@@ -205,29 +181,28 @@ export function ScheduleBriefing() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
-                  {/* Disciplines Multi-Select */}
+                  {/* Service Needed Dropdown */}
                   <div>
-                    <label className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C4940]">
-                      Disciplines of Interest
+                    <label
+                      htmlFor="brief-service"
+                      className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C4940]"
+                    >
+                      Service Needed
                     </label>
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      {BRIEFING_DISCIPLINES.map((item) => {
-                        const active = selectedServices.includes(item);
-                        return (
-                          <button
-                            key={item}
-                            type="button"
-                            onClick={() => toggleService(item)}
-                            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                              active
-                                ? "bg-[#3B0510] text-[#FAF5EE] shadow-sm"
-                                : "border border-[#1E1815]/15 bg-[#FAF5EE]/75 text-[#4A3B34] hover:border-[#8B152B]/40 hover:text-[#1E1815]"
-                            }`}
-                          >
+                    <div className="relative mt-2">
+                      <select
+                        id="brief-service"
+                        value={selectedService}
+                        onChange={(e) => setSelectedService(e.target.value)}
+                        className="w-full appearance-none rounded-xl border border-[#1E1815]/15 bg-[#FAF5EE] px-4 py-2.5 pr-10 text-sm font-medium text-[#1E1815] focus:border-[#8B152B] focus:outline-none focus:ring-2 focus:ring-[#8B152B]/15 cursor-pointer"
+                      >
+                        {BRIEFING_SERVICES.map((item) => (
+                          <option key={item} value={item}>
                             {item}
-                          </button>
-                        );
-                      })}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5C4940]" />
                     </div>
                   </div>
 
@@ -305,12 +280,11 @@ export function ScheduleBriefing() {
 
                   <div>
                     <label htmlFor="brief-scope" className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C4940]">
-                      Project Scope & Timeline *
+                      Project Scope & Timeline (Optional)
                     </label>
                     <textarea
                       id="brief-scope"
                       rows={3}
-                      required
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Tell us what you're launching, target timeline, and desired deliverables..."
