@@ -172,7 +172,7 @@ export async function POST(request: Request) {
 
     const notionTask = (async () => {
       const notionKey = process.env.NOTION_API_KEY?.trim();
-      const rawId = (process.env.NOTION_DATABASE_ID || "43ad9065472b80b9857af38c3ede7ffb").trim().replace(/-/g, "");
+      const rawId = (process.env.NOTION_DATABASE_ID || "432d9065472b8050a1bedd475f766434").trim().replace(/-/g, "");
       if (!notionKey || rawId.length !== 32) return false;
 
       const notionId = `${rawId.slice(0, 8)}-${rawId.slice(8, 12)}-${rawId.slice(12, 16)}-${rawId.slice(16, 20)}-${rawId.slice(20)}`;
@@ -230,12 +230,20 @@ export async function POST(request: Request) {
         // 3. Create row in matched Notion CRM Database
         if (dbObj?.id && dbObj.properties) {
           const props: Record<string, unknown> = {};
+          const todayIso = new Date().toISOString().slice(0, 10);
+          const displayTitle =
+            newLead.company !== "N/A"
+              ? `${newLead.name} (${newLead.company})`
+              : newLead.name;
+
           for (const [colName, colMeta] of Object.entries(dbObj.properties)) {
             const lower = colName.toLowerCase();
             if (colMeta.type === "title") {
-              props[colName] = { title: [{ text: { content: `${newLead.name} (${newLead.company})` } }] };
+              props[colName] = { title: [{ text: { content: displayTitle } }] };
             } else if (colMeta.type === "email") {
               props[colName] = { email: newLead.email };
+            } else if (colMeta.type === "date" && lower.includes("date")) {
+              props[colName] = { date: { start: todayIso } };
             } else if (lower.includes("email") && colMeta.type === "rich_text") {
               props[colName] = { rich_text: [{ text: { content: newLead.email } }] };
             } else if ((lower.includes("company") || lower.includes("brand") || lower.includes("handle")) && colMeta.type === "rich_text") {
@@ -249,7 +257,7 @@ export async function POST(request: Request) {
               else if (colMeta.type === "rich_text") props[colName] = { rich_text: [{ text: { content: newLead.budget } }] };
             } else if ((lower.includes("scope") || lower.includes("message") || lower.includes("note")) && colMeta.type === "rich_text") {
               props[colName] = { rich_text: [{ text: { content: newLead.message.slice(0, 1900) } }] };
-            } else if (lower.includes("phone") || lower.includes("whatsapp")) {
+            } else if ((lower.includes("phone") || lower.includes("whatsapp")) && newLead.phone !== "N/A") {
               if (colMeta.type === "phone_number") props[colName] = { phone_number: newLead.phone };
               else if (colMeta.type === "rich_text") props[colName] = { rich_text: [{ text: { content: newLead.phone } }] };
             }
