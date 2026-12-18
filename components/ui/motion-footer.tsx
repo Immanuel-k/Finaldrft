@@ -297,7 +297,13 @@ export function CinematicFooter() {
         style={{ clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)" }}
       >
         {/* The actual footer stays fixed to the viewport underneath everything */}
-        <footer className="fixed bottom-0 left-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[#8B152B] text-[#FAF5EE] cinematic-footer-wrapper">
+        <footer
+          className="fixed bottom-0 left-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[#3B0510] text-[#FAF5EE] cinematic-footer-wrapper"
+          style={{
+            background:
+              "radial-gradient(ellipse 85% 70% at 50% 35%, rgba(140, 22, 46, 0.42) 0%, #38050F 55%, #220208 100%)",
+          }}
+        >
           
           {/* Ambient Light & Grid Background */}
           <div className="footer-aurora absolute left-1/2 top-1/2 h-[60vh] w-[80vw] -translate-x-1/2 -translate-y-1/2 animate-footer-breathe rounded-[50%] blur-[80px] pointer-events-none z-0" />
@@ -349,12 +355,12 @@ export function CinematicFooter() {
 
                 <MagneticButton
                   as="a"
-                  href="https://linkedin.com"
+                  href="https://www.linkedin.com/company/final-drft/posts/?feedView=all"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="footer-glass-pill px-6 py-3.5 rounded-full text-[#1E1815] font-megalona font-bold text-xs md:text-sm flex items-center gap-2.5 group"
                 >
-                  <Linkedin className="w-4 h-4 text-[#8B152B] group-hover:text-[#FAF5EE] transition-colors" />
+                  <Linkedin className="w-4 h-4 text-[#7A1024] group-hover:text-[#FAF5EE] transition-colors" />
                   <span>LinkedIn</span>
                 </MagneticButton>
               </div>
@@ -376,7 +382,7 @@ export function CinematicFooter() {
           </div>
 
           {/* 3. Bottom Bar / Credits */}
-          <div className="relative z-20 w-full pb-6 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-[#FAF5EE]/15 pt-4 bg-[#730F21]/90 backdrop-blur-md">
+          <div className="relative z-20 w-full pb-6 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-[#FAF5EE]/14 pt-4 bg-[#260209]/90 backdrop-blur-md">
             
             {/* Copyright */}
             <div className="text-[#FAF5EE]/80 text-[10px] md:text-xs font-mono font-medium tracking-wider uppercase">

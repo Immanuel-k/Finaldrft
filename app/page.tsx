@@ -284,13 +284,19 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="relative w-full bg-[#8B152B] text-[#FAF5EE] antialiased selection:bg-[#FAF5EE]/25 overflow-x-clip">
-      {/* 1. 10s Letter-by-Letter Jumble Discovery Preloader */}
+    <div className="relative w-full bg-[#3B0510] text-[#FAF5EE] antialiased selection:bg-[#FAF5EE]/25 overflow-x-clip">
+      {/* 1. 7s Letter-by-Letter Jumble Discovery Preloader */}
       <BrandedIntroSequence onComplete={handleIntroComplete} />
 
-      <main className="relative z-10 w-full bg-[#8B152B] border-b border-[#FAF5EE]/14 shadow-2xl rounded-b-[2.5rem]">
+      <main
+        className="relative z-10 w-full bg-[#3B0510] border-b border-[#FAF5EE]/14 shadow-2xl rounded-b-[2.5rem]"
+        style={{
+          background:
+            "radial-gradient(ellipse 85% 60% at 50% 0%, rgba(145, 22, 48, 0.42) 0%, #3B0510 42%, #2B030B 100%)",
+        }}
+      >
         {/* Top Navigation Bar */}
-        <header className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-4 bg-[#8B152B]/86 backdrop-blur-md border-b border-[#FAF5EE]/12">
+        <header className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-4 bg-[#2F030C]/82 backdrop-blur-md border-b border-[#FAF5EE]/12">
           <div className="max-w-7xl mx-auto flex items-center justify-between text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.04em] text-[#FAF5EE]">
             <span aria-hidden="true" className="hidden lg:block w-28" />
             <nav aria-label="Main" className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 mx-auto lg:mx-0">
@@ -313,7 +319,13 @@ export default function Home() {
         </header>
 
         {/* 2. Opening Main Page Hero (GustSignpostHero) */}
-        <section className="relative h-[100svh] w-full overflow-hidden">
+        <section
+          className="relative h-[100svh] w-full overflow-hidden"
+          style={{
+            background:
+              "radial-gradient(circle 48vmax at 50% 48%, rgba(152, 24, 52, 0.38) 0%, rgba(72, 8, 22, 0.25) 48%, transparent 80%)",
+          }}
+        >
           <GustSignpostHero
             owner=""
             word="WE ARE"
@@ -356,23 +368,29 @@ export default function Home() {
             aspect={0.74}
             radius={22}
             length={2.5}
-            tint="#5A0B1A"
+            tint="#4E0716"
             tintInk="#FAF5EE"
-            shade="#2A050C"
+            shade="#1D0207"
             curl={85}
             headroom={0.14}
             footroom={0.1}
           >
-            {/* Rich Cherry Red stage with subtle Warm Beige bloom */}
-            <div className="absolute inset-0 bg-[#8B152B]" />
+            {/* Deep Glowy Velvet Cherry stage with subtle Beige bloom */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(ellipse 80% 70% at 50% 50%, rgba(136, 20, 44, 0.36) 0%, transparent 72%), linear-gradient(180deg, #3B0510 0%, #2C030C 100%)",
+              }}
+            />
             <div
               className="absolute inset-x-[-15%] bottom-0 h-[100svh]"
               style={{
-                opacity: "calc(0.14 + var(--form) * 0.86)",
+                opacity: "calc(0.18 + var(--form) * 0.82)",
                 translate: "0 calc((1 - var(--form)) * 12svh)",
               }}
             >
-              <div className="absolute inset-0 bg-[radial-gradient(58%_60%_at_50%_92%,rgba(250,245,238,0.16)_0%,rgba(239,231,220,0.06)_45%,rgba(139,21,43,0)_85%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(58%_60%_at_50%_92%,rgba(250,245,238,0.14)_0%,rgba(165,28,56,0.14)_45%,transparent_85%)]" />
             </div>
 
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 pb-[4svh] text-center">
@@ -400,7 +418,11 @@ export default function Home() {
         {/* 5. Projects — Interactive Glass Folders Holding Drive Video Templates */}
         <section
           id="projects"
-          className="relative w-full bg-[#8B152B] px-4 sm:px-8 py-24 sm:py-32"
+          className="relative w-full px-4 sm:px-8 py-24 sm:py-32"
+          style={{
+            background:
+              "radial-gradient(ellipse 80% 65% at 50% 45%, rgba(136, 20, 44, 0.34) 0%, transparent 72%), linear-gradient(180deg, #3B0510 0%, #2D030C 100%)",
+          }}
         >
           <div className="mx-auto max-w-6xl">
             <div className="mb-14 sm:mb-16 flex flex-col items-center text-center">

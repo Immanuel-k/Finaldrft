@@ -581,7 +581,7 @@ export default function GustSignpostHero({
       className={"gs-root" + (inView ? " is-in" : "") + (className ? " " + className : "")}
       style={{
         height,
-        background: transparent ? "transparent" : "#8B152B",
+        background: transparent ? "transparent" : "#3B0510",
         color: "#FAF5EE",
         ...style,
       }}

@@ -98,7 +98,13 @@ const BG_COMPONENTS: Record<1 | 2 | 3, ComponentType> = {
 
 export function SquishyPricing({ plans = DEFAULT_PLANS }: { plans?: TariffPlan[] }) {
   return (
-    <section className="relative w-full bg-[#8B152B] px-4 sm:px-8 py-24 sm:py-32">
+    <section
+      className="relative w-full bg-[#3B0510] px-4 sm:px-8 py-24 sm:py-32"
+      style={{
+        background:
+          "radial-gradient(ellipse 78% 60% at 50% 25%, rgba(138, 22, 46, 0.36) 0%, transparent 70%), linear-gradient(180deg, #3B0510 0%, #2B030B 100%)",
+      }}
+    >
       <div className="mx-auto max-w-6xl">
         <div className="mb-12 sm:mb-16 flex flex-col items-center text-center">
           <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#FAF5EE]/75">

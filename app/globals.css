@@ -5,21 +5,21 @@
 @tailwind utilities;
 
 :root {
-  --background: #8B152B;
+  --background: #3B0510;
   --foreground: #FAF5EE;
   --primary: #EFE7DC;
   --primary-foreground: #1E1815;
-  --secondary: #730F21;
+  --secondary: #2A030B;
   --secondary-foreground: #FAF5EE;
   --card: #FAF5EE;
   --card-foreground: #1E1815;
   --popover: #FAF5EE;
   --popover-foreground: #1E1815;
-  --muted: #6E0E1F;
+  --muted: #4D0816;
   --muted-foreground: #E8DDD0;
   --accent: #FAF5EE;
-  --accent-foreground: #8B152B;
-  --border: rgba(250, 245, 238, 0.16);
+  --accent-foreground: #3B0510;
+  --border: rgba(250, 245, 238, 0.14);
   --input: rgba(250, 245, 238, 0.95);
   --ring: #FAF5EE;
   --radius: 1.5rem;

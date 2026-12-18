@@ -2,7 +2,6 @@
 
 import * as React from "react";
 
-// Monoline condensed capitals drawn as crisp centerline vector paths (inspired by waving-portfolio-landing)
 const WIDE: Record<string, number> = { A: 1.04, M: 1.3, N: 1.04, Q: 1.02, V: 1.04, W: 1.44, X: 1.02 };
 
 function glyphWidth(ch: string, w: number, s: number): number {
@@ -133,9 +132,9 @@ const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 export type WavingPortfolioLandingProps = {
   word?: string;
-  /** Duration in ms to finish finding all letters sequentially (default 7000ms). */
+  /** Duration in ms to finish locking all letters sequentially (default 5000ms). */
   findDurationMs?: number;
-  /** Total preloader duration in ms including settle + zoom transition (default 10000ms). */
+  /** Total preloader duration in ms including settle + smooth curtain reveal (default 7000ms). */
   totalDurationMs?: number;
   accent?: string;
   paper?: string;
@@ -144,36 +143,33 @@ export type WavingPortfolioLandingProps = {
 };
 
 /**
- * Word-jumble & sequential letter-lock preloader derived from WavingPortfolioLanding's
- * geometric glyph engine and rolling storm. All letters start jumbling and lock in
- * sequentially from first to last over 7s, then transition cleanly into the site at 10s.
+ * Clean 7-second letter-by-letter jumble-find preloader.
+ * Every letter starts jumbling on deep glowy cherry red, locks sequentially F -> T
+ * by 5s, settles briefly, and dissolves cleanly onto the site at 7s (no clipped zoom bug,
+ * no HUD text).
  */
 export default function WavingPortfolioLanding({
   word = "FINALDRFT",
-  findDurationMs = 7000,
-  totalDurationMs = 10000,
-  paper = "#8B152B",
+  findDurationMs = 5000,
+  totalDurationMs = 7000,
+  paper = "#3F0611",
   accent = "#FAF5EE",
   onComplete,
   className = "",
 }: WavingPortfolioLandingProps) {
   const target = React.useMemo(
-    () =>
-      Array.from(
-        word.toUpperCase().replace(/[^A-Z]/g, "") || "FINALDRFT",
-      ),
+    () => Array.from(word.toUpperCase().replace(/[^A-Z]/g, "") || "FINALDRFT"),
     [word],
   );
 
   const completeRef = React.useRef(onComplete);
   completeRef.current = onComplete;
 
-  // Deterministic initial state matching SSR & hydration so letter 0 starts jumbling cleanly
   const [lockedCount, setLockedCount] = React.useState(0);
   const [activeChars, setActiveChars] = React.useState<string[]>(() =>
     target.map((_, idx) => AZ[(idx * 7 + 3) % 26]),
   );
-  const [exitProgress, setExitProgress] = React.useState(0); // 0 -> 1 over last 2.2s
+  const [exitProgress, setExitProgress] = React.useState(0);
   const [allFoundPulse, setAllFoundPulse] = React.useState(false);
 
   const layout = React.useMemo(() => {
@@ -196,17 +192,17 @@ export default function WavingPortfolioLanding({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       setLockedCount(target.length);
-      const timer = window.setTimeout(() => completeRef.current?.(), 600);
+      const timer = window.setTimeout(() => completeRef.current?.(), 450);
       return () => window.clearTimeout(timer);
     }
 
     const start = performance.now();
-    const firstLockMs = 1550; // F locks first after clear initial jumble
-    const lastLockMs = findDurationMs; // 7000ms -> T locks at 7.0s
+    const firstLockMs = 950;
+    const lastLockMs = findDurationMs;
     const stepMs =
       target.length > 1 ? (lastLockMs - firstLockMs) / (target.length - 1) : 0;
 
-    const holdEndMs = Math.min(totalDurationMs - 1400, findDurationMs + 900); // ~7.9s
+    const holdEndMs = Math.min(totalDurationMs - 950, findDurationMs + 900); // ~5.9s -> 1.1s fade out
     let lastJumbleTick = 0;
     let raf = 0;
     let finished = false;
@@ -215,7 +211,6 @@ export default function WavingPortfolioLanding({
     const tick = (now: number) => {
       const elapsed = now - start;
 
-      // Calculate how many letters have locked sequentially (F -> I -> N -> A -> L -> D -> R -> F -> T)
       let locked = 0;
       for (let i = 0; i < target.length; i++) {
         if (elapsed >= firstLockMs + i * stepMs) locked++;
@@ -227,8 +222,7 @@ export default function WavingPortfolioLanding({
         setAllFoundPulse(true);
       }
 
-      // Update jumbled glyphs every ~58ms cleanly on display without clutter
-      if (locked < target.length && now - lastJumbleTick > 58) {
+      if (locked < target.length && now - lastJumbleTick > 55) {
         lastJumbleTick = now;
         setActiveChars(
           target.map((finalCh, idx) => {
@@ -242,7 +236,7 @@ export default function WavingPortfolioLanding({
       if (elapsed >= holdEndMs) {
         const ep = Math.min(
           1,
-          Math.max(0, (elapsed - holdEndMs) / Math.max(400, totalDurationMs - holdEndMs)),
+          Math.max(0, (elapsed - holdEndMs) / Math.max(300, totalDurationMs - holdEndMs)),
         );
         setExitProgress(ep);
       }
@@ -260,11 +254,12 @@ export default function WavingPortfolioLanding({
     return () => cancelAnimationFrame(raf);
   }, [target, findDurationMs, totalDurationMs]);
 
-  const progressPct = Math.min(100, Math.round((lockedCount / target.length) * 100));
-  const easeOutCubic = 1 - Math.pow(1 - exitProgress, 3);
-  const wordScale = 1 + easeOutCubic * 8.5;
-  const wordOpacity = exitProgress > 0.45 ? Math.max(0, 1 - (exitProgress - 0.45) / 0.55) : 1;
-  const rootOpacity = exitProgress > 0.58 ? Math.max(0, 1 - (exitProgress - 0.58) / 0.42) : 1;
+  // Smooth, bug-free editorial dissolve (subtle rise + gentle scale + fade; zero giant clipped letter zoom)
+  const easeExit = exitProgress * exitProgress * (3 - 2 * exitProgress);
+  const wordScale = 1 + easeExit * 0.08;
+  const wordY = -easeExit * 24;
+  const wordOpacity = 1 - easeExit;
+  const rootOpacity = exitProgress > 0.15 ? Math.max(0, 1 - (exitProgress - 0.15) / 0.85) : 1;
 
   return (
     <div
@@ -280,11 +275,14 @@ export default function WavingPortfolioLanding({
     >
       <style>{CSS}</style>
 
-      {/* Main Letter-by-Letter Slot Discovery Wordmark (clean clutter-free display) */}
+      {/* Rich Deep Velvet Cherry Radial Glow */}
+      <div className="wpl-j-glow" aria-hidden="true" />
+
+      {/* Centered Letter-by-Letter Discovery Wordmark */}
       <div
         className={"wpl-j-center " + (allFoundPulse ? "is-thumped" : "")}
         style={{
-          transform: `scale(${wordScale.toFixed(4)})`,
+          transform: `translate3d(0, ${wordY.toFixed(1)}px, 0) scale(${wordScale.toFixed(4)})`,
           opacity: wordOpacity,
         }}
       >
@@ -309,35 +307,23 @@ export default function WavingPortfolioLanding({
                 <path
                   d={d}
                   fill="none"
-                  stroke={locked ? accent : "rgba(250, 245, 238, 0.42)"}
+                  stroke={locked ? accent : "rgba(250, 245, 238, 0.36)"}
                   strokeWidth={c.s}
                   strokeLinecap="square"
                   strokeMiterlimit={4}
                 />
-                {/* Crisp indicator underline bar */}
                 <line
                   x1={0}
                   x2={drawW}
                   y1={c.h + 26}
                   y2={c.h + 26}
-                  stroke={locked ? accent : "rgba(250, 245, 238, 0.16)"}
+                  stroke={locked ? accent : "rgba(250, 245, 238, 0.14)"}
                   strokeWidth={locked ? 6 : 3}
                 />
               </g>
             );
           })}
         </svg>
-      </div>
-
-      {/* Minimal Status Footer Bar inside Preloader */}
-      <div
-        className="wpl-j-hud"
-        style={{ opacity: exitProgress > 0.1 ? Math.max(0, 1 - exitProgress * 3) : 1 }}
-      >
-        <span>
-          {lockedCount < target.length ? `RESOLVING ${target.slice(0, lockedCount).join("") || "..."}` : "FINALDRFT · LOCKED"}
-        </span>
-        <span>{String(progressPct).padStart(3, "0")}%</span>
       </div>
     </div>
   );
@@ -349,19 +335,27 @@ const CSS = `
   width: 100%;
   height: 100svh;
   overflow: hidden;
-  background: var(--wpl-paper, #8B152B);
+  background: radial-gradient(ellipse 90% 75% at 50% 45%, #5C0A1B 0%, #3B0510 55%, #220208 100%);
   color: var(--wpl-accent, #FAF5EE);
   display: flex;
   align-items: center;
   justify-content: center;
   user-select: none;
 }
+.wpl-j-glow {
+  position: absolute;
+  inset: -15%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 48vmax at 50% 48%, rgba(168, 28, 56, 0.36) 0%, transparent 65%),
+    radial-gradient(circle 65vmax at 80% 80%, rgba(110, 12, 32, 0.28) 0%, transparent 70%);
+}
 .wpl-j-center {
   position: relative;
   z-index: 5;
-  width: min(88vw, 960px);
+  width: min(86vw, 900px);
   padding: 0 16px;
-  transform-origin: 57% 50%;
+  transform-origin: 50% 50%;
   will-change: transform, opacity;
 }
 .wpl-j-center.is-thumped .wpl-j-word-svg {
@@ -372,82 +366,19 @@ const CSS = `
   height: auto;
   overflow: visible;
   display: block;
+  filter: drop-shadow(0 8px 28px rgba(18, 2, 6, 0.45));
 }
 .wpl-j-letter.is-locked path {
   animation: wpl-j-lock 0.34s cubic-bezier(0.22, 1.3, 0.36, 1) both;
 }
-.wpl-j-hud {
-  position: absolute;
-  inset: auto clamp(20px, 5vw, 64px) clamp(22px, 4.5vh, 48px);
-  z-index: 6;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(250, 245, 238, 0.78);
-}
-.wpl-j-storm {
-  position: absolute;
-  inset: -20% -15%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2.4vh;
-  transform: rotate(-7deg);
-  pointer-events: none;
-  z-index: 3;
-}
-.wpl-j-srow {
-  height: 14vh;
-  flex: none;
-  overflow: visible;
-  animation: wpl-j-row 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) both, wpl-j-shutter 0.45s cubic-bezier(0.7, 0, 0.3, 1) forwards;
-}
-.wpl-j-srow[data-dir="r"] {
-  animation-name: wpl-j-row-r, wpl-j-shutter;
-}
-.wpl-j-strip {
-  display: block;
-  height: 100%;
-  width: auto;
-  max-width: none;
-  animation: wpl-j-marq 4.5s linear infinite;
-  will-change: transform;
-}
-.wpl-j-strip[data-dir="r"] {
-  animation-name: wpl-j-marq-r;
-}
 @keyframes wpl-j-lock {
-  0% { transform: translateY(-20px); opacity: 0.6; }
-  65% { transform: translateY(4px); opacity: 1; }
+  0% { transform: translateY(-18px); opacity: 0.6; }
+  65% { transform: translateY(3px); opacity: 1; }
   100% { transform: translateY(0); opacity: 1; }
 }
 @keyframes wpl-j-thump {
   0% { transform: scale(1); }
-  35% { transform: scale(1.03); }
+  35% { transform: scale(1.028); }
   100% { transform: scale(1); }
-}
-@keyframes wpl-j-row {
-  from { transform: translateX(30%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-@keyframes wpl-j-row-r {
-  from { transform: translateX(-30%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-@keyframes wpl-j-shutter {
-  from { transform: scaleY(1); opacity: 1; }
-  to { transform: scaleY(0); opacity: 0; }
-}
-@keyframes wpl-j-marq {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-@keyframes wpl-j-marq-r {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
 }
 `;

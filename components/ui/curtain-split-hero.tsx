@@ -255,13 +255,21 @@ export default function CurtainSplitHero({
   return (
     <section
       ref={runwayRef}
-      className={`relative h-[200svh] w-full bg-[#8B152B] ${className}`}
+      className={`relative h-[200svh] w-full bg-[#3B0510] ${className}`}
+      style={{
+        background:
+          "radial-gradient(ellipse 80% 65% at 50% 50%, rgba(132, 20, 44, 0.36) 0%, transparent 70%), linear-gradient(180deg, #3B0510 0%, #2D030C 100%)",
+      }}
       aria-label="FINALDRFT Workflow"
     >
       <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center px-4 sm:px-8 pt-16 pb-6">
         <div
           ref={stageRef}
-          className="relative h-[min(80svh,620px)] w-full max-w-6xl overflow-hidden rounded-3xl bg-[#740F22] text-[#FAF5EE] border border-[#FAF5EE]/14 shadow-[0_24px_64px_-24px_rgba(24,4,8,0.45)] flex items-center justify-center"
+          className="relative h-[min(80svh,620px)] w-full max-w-6xl overflow-hidden rounded-3xl text-[#FAF5EE] border border-[#FAF5EE]/14 shadow-[0_28px_72px_-20px_rgba(12,1,4,0.68)] flex items-center justify-center"
+          style={{
+            background:
+              "radial-gradient(circle 42vmax at 50% 50%, rgba(140, 22, 46, 0.42) 0%, rgba(72, 8, 22, 0.72) 55%, #2B030B 100%)",
+          }}
         >
           {/* Minimalist Dot Grid */}
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(250,245,238,0.22)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_75%_75%_at_50%_50%,#000_55%,transparent_100%)] opacity-55" />

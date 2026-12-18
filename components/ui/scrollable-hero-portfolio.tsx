@@ -6,7 +6,7 @@ const STYLES = `
 .faq-runway {
   position: relative;
   width: 100%;
-  background: #8B152B;
+  background: #3B0510;
 }
 .faq-stage {
   position: sticky;
@@ -18,7 +18,9 @@ const STYLES = `
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #8B152B;
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 48%, rgba(138, 22, 46, 0.42) 0%, transparent 70%),
+    radial-gradient(ellipse 95% 90% at 50% 50%, #4A0714 0%, #34040E 60%, #220208 100%);
   color: #FAF5EE;
   font-family: 'Syne', 'Space Grotesk', ui-sans-serif, sans-serif;
   --book-open: 0;
@@ -279,29 +281,32 @@ const STYLES = `
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding-bottom: 12px;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-  opacity: 0.72;
+  color: #5E4D45;
+  border-bottom: 1px solid rgba(30, 24, 21, 0.16);
 }
+.faq-leaf .faq-q-title,
 .faq-q-title {
   margin: 0;
   font-size: clamp(17px, 1.85vw, 29px);
   line-height: 1.12;
   letter-spacing: -0.03em;
   font-weight: 700;
+  color: #1E1815 !important;
 }
 .faq-q-body {
   margin: 12px 0 0;
   font-family: 'Inter', ui-sans-serif, sans-serif;
   font-size: clamp(12px, 1.02vw, 15px);
   line-height: 1.56;
-  opacity: 0.86;
+  color: #3D312B;
 }
 .faq-tag-chip {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-size: 10px;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8B152B;
+  color: #7A1024;
 }
 
 @media (max-width: 900px) {

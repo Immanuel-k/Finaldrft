@@ -40,9 +40,9 @@ export default function BrandedIntroSequence({ onComplete }: { onComplete?: () =
     >
       <WavingPortfolioLanding
         word="FINALDRFT"
-        findDurationMs={7000}
-        totalDurationMs={10000}
-        paper="#8B152B"
+        findDurationMs={5000}
+        totalDurationMs={7000}
+        paper="#3F0611"
         accent="#FAF5EE"
         onComplete={handleComplete}
       />
