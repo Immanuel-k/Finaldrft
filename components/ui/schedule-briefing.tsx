@@ -30,7 +30,7 @@ export function ScheduleBriefing({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
-  const [internalCurrency, setInternalCurrency] = useState<CurrencyCode>("IND");
+  const [internalCurrency, setInternalCurrency] = useState<CurrencyCode>("INR");
   const [internalTierId, setInternalTierId] = useState<string | null>(null);
   const [selectedService, setSelectedService] = useState<string>(BRIEFING_SERVICES[0]);
   const [message, setMessage] = useState("");
@@ -53,8 +53,8 @@ export function ScheduleBriefing({
   };
 
   const activePrice = activePlan
-    ? currency === "IND"
-      ? activePlan.indPrice
+    ? currency === "INR"
+      ? activePlan.inrPrice
       : activePlan.usdPrice
     : "";
 
@@ -253,7 +253,7 @@ export function ScheduleBriefing({
                         aria-label="Briefing pricing currency"
                         className="inline-flex items-center rounded-full border border-[#1E1815]/15 bg-[#FAF5EE] p-0.5"
                       >
-                        {(["IND", "USD"] as const).map((code) => {
+                        {(["INR", "USD"] as const).map((code) => {
                           const active = currency === code;
                           return (
                             <button
@@ -320,9 +320,9 @@ export function ScheduleBriefing({
                               {activePrice}
                             </span>
                             <span className="block text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7A655A]">
-                              {currency === "IND"
+                              {currency === "INR"
                                 ? `${activePlan.usdPrice} USD`
-                                : `${activePlan.indPrice} IND`}
+                                : `${activePlan.inrPrice} INR`}
                             </span>
                           </div>
                         </>

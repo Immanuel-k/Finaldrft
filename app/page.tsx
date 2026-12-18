@@ -233,7 +233,7 @@ const SERVICE_CARDS: DealCard[] = SERVICES.map((service) => {
 
 export default function Home() {
   const [introDone, setIntroDone] = useState(false);
-  const [tariffCurrency, setTariffCurrency] = useState<CurrencyCode>("IND");
+  const [tariffCurrency, setTariffCurrency] = useState<CurrencyCode>("INR");
   const [selectedTierId, setSelectedTierId] = useState<string | null>(null);
 
   const { scrollY } = useScroll();

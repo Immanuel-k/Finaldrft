@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from "react";
 import { motion } from "framer-motion";
 
-export type CurrencyCode = "IND" | "USD";
+export type CurrencyCode = "INR" | "USD";
 
 export type TariffFeature = {
   title: string;
@@ -13,7 +13,7 @@ export type TariffFeature = {
 export type TariffPlan = {
   id: string;
   label: string;
-  indPrice: string;
+  inrPrice: string;
   usdPrice: string;
   cadence: string;
   description: string;
@@ -28,7 +28,7 @@ export const DEFAULT_TARIFF_PLANS: TariffPlan[] = [
   {
     id: "basic",
     label: "Basic",
-    indPrice: "₹15k–35k",
+    inrPrice: "₹15k–35k",
     usdPrice: "$162–$379",
     cadence: "15K–35K Tier · Foundation",
     description:
@@ -58,7 +58,7 @@ export const DEFAULT_TARIFF_PLANS: TariffPlan[] = [
   {
     id: "intermediate",
     label: "Intermediate",
-    indPrice: "₹50k–100k",
+    inrPrice: "₹50k–100k",
     usdPrice: "$541–$1,083",
     cadence: "50K–100K Tier · Growth",
     description:
@@ -88,7 +88,7 @@ export const DEFAULT_TARIFF_PLANS: TariffPlan[] = [
   {
     id: "premium",
     label: "Premium",
-    indPrice: "₹100k–250k",
+    inrPrice: "₹100k–250k",
     usdPrice: "$1,083–$2,707",
     cadence: "100K–250K Tier · Flagship",
     description:
@@ -143,7 +143,7 @@ export function SquishyPricing({
   selectedTierId,
   onSelectTier,
 }: SquishyPricingProps) {
-  const [internalCurrency, setInternalCurrency] = useState<CurrencyCode>("IND");
+  const [internalCurrency, setInternalCurrency] = useState<CurrencyCode>("INR");
   const currency = controlledCurrency ?? internalCurrency;
   const setCurrency = (code: CurrencyCode) => {
     setInternalCurrency(code);
@@ -170,13 +170,13 @@ export function SquishyPricing({
             Clear scopes designed around one studio standard: every penny invested, never wasted.
           </p>
 
-          {/* IND / USD Currency Selector */}
+          {/* INR / USD Currency Selector */}
           <div
             role="group"
             aria-label="Select currency"
             className="mt-6 inline-flex items-center rounded-full border border-[#FAF5EE]/25 bg-[#210208]/85 p-1 shadow-[0_10px_28px_-10px_rgba(12,1,4,0.65)]"
           >
-            {(["IND", "USD"] as const).map((code) => {
+            {(["INR", "USD"] as const).map((code) => {
               const active = currency === code;
               return (
                 <button
@@ -227,7 +227,7 @@ function PricingCard({
   onSelect?: () => void;
 }) {
   const BGComponent = BG_COMPONENTS[plan.variant ?? 1];
-  const displayPrice = currency === "IND" ? plan.indPrice : plan.usdPrice;
+  const displayPrice = currency === "INR" ? plan.inrPrice : plan.usdPrice;
 
   return (
     <motion.div
