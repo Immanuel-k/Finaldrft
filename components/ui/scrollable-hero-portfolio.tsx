@@ -539,10 +539,10 @@ export type ScrollableHeroPortfolioProps = {
 export function ScrollableHeroPortfolio({
   brand = "FINALDRFT",
   edition = "Studio Guide",
-  eyebrow = "Frequently Asked",
+  eyebrow = "",
   headline = "FAQ.",
   headlineAccent = "",
-  intro = "",
+  intro = "Quick, straightforward answers about how we work, project timelines, pricing, and getting started.",
   className = "",
 }: ScrollableHeroPortfolioProps) {
   const runwayRef = useRef<HTMLDivElement>(null);
@@ -742,9 +742,11 @@ export function ScrollableHeroPortfolio({
           aria-label="FINALDRFT FAQ"
         >
           <div className="faq-intro">
-            <span className="faq-eyebrow">
-              <i /> {eyebrow}
-            </span>
+            {eyebrow ? (
+              <span className="faq-eyebrow">
+                <i /> {eyebrow}
+              </span>
+            ) : null}
             <h2>
               {headline}
               {headlineAccent ? <> <em>{headlineAccent}</em></> : null}

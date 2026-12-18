@@ -323,10 +323,10 @@ export default function Home() {
           <ScrollableHeroPortfolio
             brand="FINALDRFT"
             edition="Studio Guide"
-            eyebrow="Frequently Asked"
-            headline="FAQ"
-            headlineAccent="minimal."
-            intro="Clear answers on workflow, timelines, engineering stack, and studio retainers."
+            eyebrow=""
+            headline="FAQ."
+            headlineAccent=""
+            intro="Quick, straightforward answers about how we work, project timelines, pricing, and getting started."
           />
         </section>
 
