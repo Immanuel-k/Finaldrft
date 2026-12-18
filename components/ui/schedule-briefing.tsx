@@ -20,7 +20,7 @@ export interface ScheduleBriefingProps {
   currency?: CurrencyCode;
   onCurrencyChange?: (currency: CurrencyCode) => void;
   selectedTierId?: string | null;
-  onSelectTier?: (tierId: string) => void;
+  onSelectTier?: (tierId: string | null) => void;
 }
 
 export function ScheduleBriefing({
@@ -31,14 +31,21 @@ export function ScheduleBriefing({
 }: ScheduleBriefingProps = {}) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [company, setCompany] = useState("");
   const [internalCurrency, setInternalCurrency] = useState<CurrencyCode>("INR");
   const [internalTierId, setInternalTierId] = useState<string | null>(null);
   const [selectedService, setSelectedService] = useState<string>(BRIEFING_SERVICES[0]);
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "sent">("idle");
+  const [lastSubmission, setLastSubmission] = useState<{
+    name: string;
+    service: string;
+    budget: string;
+  } | null>(null);
   const [emailDelivered, setEmailDelivered] = useState(false);
   const [whatsappDelivered, setWhatsappDelivered] = useState(false);
+  const [notionDelivered, setNotionDelivered] = useState(false);
   const [error, setError] = useState("");
 
   const currency = controlledCurrency ?? internalCurrency;
@@ -82,14 +89,20 @@ export function ScheduleBriefing({
       setError("Please provide a valid email address.");
       return;
     }
+    if (phone.replace(/\D/g, "").length < 7) {
+      setError("Please provide a valid contact number.");
+      return;
+    }
 
     setStatus("submitting");
     setEmailDelivered(false);
     setWhatsappDelivered(false);
+    setNotionDelivered(false);
 
     const payload = {
       name: name.trim(),
       email: email.trim(),
+      phone: phone.trim(),
       company: company.trim(),
       services: [selectedService],
       budget: activeBudgetSummary,
@@ -98,6 +111,7 @@ export function ScheduleBriefing({
 
     let mailOk = false;
     let waApiOk = false;
+    let notionOk = false;
 
     try {
       const controller = new AbortController();
@@ -114,6 +128,7 @@ export function ScheduleBriefing({
         const data = await res.json();
         mailOk = Boolean(data?.emailSent);
         waApiOk = Boolean(data?.whatsappSent);
+        notionOk = Boolean(data?.notionSaved);
       }
     } catch {
       /* fallback below */
@@ -137,6 +152,7 @@ export function ScheduleBriefing({
             _template: "table",
             Name: payload.name,
             Email: payload.email,
+            "Contact Number": payload.phone,
             Company: payload.company || "N/A",
             Service: selectedService,
             "Pricing Tier": activeBudgetSummary,
@@ -150,8 +166,25 @@ export function ScheduleBriefing({
       }
     }
 
+    setLastSubmission({
+      name: payload.name,
+      service: selectedService,
+      budget: activeBudgetSummary,
+    });
+
+    // Clear all form fields so any subsequent submission starts fresh
+    setName("");
+    setEmail("");
+    setPhone("");
+    setCompany("");
+    setMessage("");
+    setSelectedService(BRIEFING_SERVICES[0]);
+    setInternalTierId(null);
+    onSelectTier?.(null);
+
     setEmailDelivered(mailOk);
     setWhatsappDelivered(waApiOk);
+    setNotionDelivered(notionOk);
     setStatus("sent");
   };
 
@@ -219,17 +252,18 @@ export function ScheduleBriefing({
                     Briefing Sent.
                   </h3>
                   <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-[#4A3B34]">
-                    Thank you, <span className="font-semibold text-[#1E1815]">{name}</span>. Your briefing for{" "}
-                    <span className="font-semibold text-[#8B152B]">{selectedService}</span> ({activeBudgetSummary}) has been sent cleanly in the background
-                    {emailDelivered ? " to media.finaldrft@gmail.com" : ""}
-                    {whatsappDelivered ? " and WhatsApp (+91 84386 56943)" : ""}. We will reach out shortly.
+                    Thank you, <span className="font-semibold text-[#1E1815]">{lastSubmission?.name}</span>. Your briefing for{" "}
+                    <span className="font-semibold text-[#8B152B]">{lastSubmission?.service}</span> ({lastSubmission?.budget}) has been submitted cleanly in the background
+                    {notionDelivered ? " to our studio CRM" : ""}
+                    {emailDelivered ? (notionDelivered ? " & media.finaldrft@gmail.com" : " to media.finaldrft@gmail.com") : ""}
+                    {whatsappDelivered ? " and WhatsApp" : ""}. We will reach out shortly.
                   </p>
                   <div className="mt-6 flex flex-wrap gap-3">
                     <button
                       type="button"
                       onClick={() => {
+                        setError("");
                         setStatus("idle");
-                        setMessage("");
                       }}
                       className="inline-flex items-center rounded-full bg-[#3B0510] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#FAF5EE] transition-colors hover:bg-[#5A0919]"
                     >
@@ -388,18 +422,34 @@ export function ScheduleBriefing({
                     </div>
                   </div>
 
-                  <div>
-                    <label htmlFor="brief-company" className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C4940]">
-                      Brand / Company / Handle
-                    </label>
-                    <input
-                      id="brief-company"
-                      type="text"
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
-                      placeholder="Studio or personal brand"
-                      className="mt-1.5 w-full rounded-xl border border-[#1E1815]/15 bg-[#FAF5EE] px-4 py-2.5 text-sm text-[#1E1815] placeholder:text-[#8E7B71] focus:border-[#8B152B] focus:outline-none focus:ring-2 focus:ring-[#8B152B]/15"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="brief-phone" className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C4940]">
+                        Contact Number <span className="text-[#8B152B]">*</span>
+                      </label>
+                      <input
+                        id="brief-phone"
+                        type="tel"
+                        required
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+91 98765 43210"
+                        className="mt-1.5 w-full rounded-xl border border-[#1E1815]/15 bg-[#FAF5EE] px-4 py-2.5 text-sm text-[#1E1815] placeholder:text-[#8E7B71] focus:border-[#8B152B] focus:outline-none focus:ring-2 focus:ring-[#8B152B]/15"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="brief-company" className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C4940]">
+                        Brand / Company / Handle
+                      </label>
+                      <input
+                        id="brief-company"
+                        type="text"
+                        value={company}
+                        onChange={(e) => setCompany(e.target.value)}
+                        placeholder="Studio or personal brand"
+                        className="mt-1.5 w-full rounded-xl border border-[#1E1815]/15 bg-[#FAF5EE] px-4 py-2.5 text-sm text-[#1E1815] placeholder:text-[#8E7B71] focus:border-[#8B152B] focus:outline-none focus:ring-2 focus:ring-[#8B152B]/15"
+                      />
+                    </div>
                   </div>
 
                   <div>
