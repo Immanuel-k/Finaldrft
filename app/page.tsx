@@ -36,7 +36,7 @@ const DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/195zoUOT6J302bC
 
 const PROJECT_FOLDERS: { label: string; art: "aurora" | "ember" | "dusk" | "verdant"; seed: number; files: FolderFile[] }[] = [
   {
-    label: "Promos & Reels",
+    label: "Fast Pace Edits",
     art: "aurora",
     seed: 3,
     files: [
@@ -64,10 +64,18 @@ const PROJECT_FOLDERS: { label: string; art: "aurora" | "ember" | "dusk" | "verd
         href: "https://drive.google.com/file/d/18eF13U6Dh_tG02lZle0LL477HJ9iKga3/view",
         isVideo: true,
       },
+      {
+        name: "MaxVerstappen",
+        meta: "MP4 · Drive",
+        art: "ember",
+        image: "https://drive.google.com/thumbnail?id=1JcMPfIIakz_dkdEdPZgPZkmnLjvIth5b&sz=w600",
+        href: "https://drive.google.com/file/d/1JcMPfIIakz_dkdEdPZgPZkmnLjvIth5b/view",
+        isVideo: true,
+      },
     ],
   },
   {
-    label: "Featured Edits",
+    label: "Feature Edits",
     art: "dusk",
     seed: 19,
     files: [
@@ -80,14 +88,6 @@ const PROJECT_FOLDERS: { label: string; art: "aurora" | "ember" | "dusk" | "verd
         isVideo: true,
       },
       {
-        name: "CC 1st video",
-        meta: "MOV · Drive",
-        art: "ember",
-        image: "https://drive.google.com/thumbnail?id=1PpIUd1aFj3tCWMjJSfoLUJUl_Ic1wfHh&sz=w600",
-        href: "https://drive.google.com/file/d/1PpIUd1aFj3tCWMjJSfoLUJUl_Ic1wfHh/view",
-        isVideo: true,
-      },
-      {
         name: "KuppaPetti.mov",
         meta: "MOV · Drive",
         art: "verdant",
@@ -95,27 +95,27 @@ const PROJECT_FOLDERS: { label: string; art: "aurora" | "ember" | "dusk" | "verd
         href: "https://drive.google.com/file/d/1IX7OVCf2p0TTqqqV-YDLCgu06cbtP8oO/view",
         isVideo: true,
       },
+      {
+        name: "Feature Edit",
+        meta: "Video · Drive",
+        art: "ember",
+        image: "https://drive.google.com/thumbnail?id=1HdZFCYdCsgos7ggR_PWv_riXXjUq_-Wa&sz=w600",
+        href: "https://drive.google.com/file/d/1HdZFCYdCsgos7ggR_PWv_riXXjUq_-Wa/view?usp=drivesdk",
+        isVideo: true,
+      },
     ],
   },
   {
-    label: "Motion Archive",
+    label: "Motion Graphics",
     art: "verdant",
     seed: 27,
     files: [
       {
-        name: "MaxVerstappen",
-        meta: "MP4 · Drive",
+        name: "CC 1st video",
+        meta: "MOV · Drive",
         art: "ember",
-        image: "https://drive.google.com/thumbnail?id=1JcMPfIIakz_dkdEdPZgPZkmnLjvIth5b&sz=w600",
-        href: "https://drive.google.com/file/d/1JcMPfIIakz_dkdEdPZgPZkmnLjvIth5b/view",
-        isVideo: true,
-      },
-      {
-        name: "AMP 18 Feature",
-        meta: "MP4 · Drive",
-        art: "aurora",
-        image: "https://drive.google.com/thumbnail?id=1ECrirAgvXz65z9EIZyJjuM1yAfcN0eM1&sz=w600",
-        href: "https://drive.google.com/file/d/1ECrirAgvXz65z9EIZyJjuM1yAfcN0eM1/view",
+        image: "https://drive.google.com/thumbnail?id=1PpIUd1aFj3tCWMjJSfoLUJUl_Ic1wfHh&sz=w600",
+        href: "https://drive.google.com/file/d/1PpIUd1aFj3tCWMjJSfoLUJUl_Ic1wfHh/view",
         isVideo: true,
       },
       {

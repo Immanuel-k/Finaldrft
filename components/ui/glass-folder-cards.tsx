@@ -490,7 +490,8 @@ export default function GlassFolder({
   const [entered, setEntered] = React.useState(!appear)
 
   const k = width / W
-  const density = Math.min(1.5, Math.max(1, typeof window === "undefined" ? 1 : window.devicePixelRatio || 1)) * k
+  const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1
+  const density = Math.min(typeof window !== "undefined" && window.innerWidth < 640 ? 1 : 1.35, Math.max(1, dpr)) * k
 
   React.useEffect(() => {
     if (!appear) return
@@ -693,14 +694,14 @@ export default function GlassFolder({
                 <>
                   {picture ? (
                     <>
-                      {file.art && (
+                      {!file.image && file.art && (
                         <ArtCanvas
                           className="gf-sheet-art"
                           art={file.art}
                           seed={hashString(file.name) % 997}
                           w={SHEET_W}
                           h={SHEET_H}
-                          density={Math.min(density, 1.25)}
+                          density={Math.min(density, 1.15)}
                           priority={1}
                         />
                       )}
@@ -711,6 +712,8 @@ export default function GlassFolder({
                           alt={file.name}
                           width={SHEET_W}
                           height={SHEET_H}
+                          loading="lazy"
+                          decoding="async"
                           draggable={false}
                           onError={(e) => {
                             e.currentTarget.style.display = "none"

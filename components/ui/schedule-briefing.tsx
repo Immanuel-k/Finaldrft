@@ -216,9 +216,9 @@ export function ScheduleBriefing({
                   </h3>
                   <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-[#4A3B34]">
                     Thank you, <span className="font-semibold text-[#1E1815]">{name}</span>. Your briefing for{" "}
-                    <span className="font-semibold text-[#8B152B]">{selectedService}</span> ({activeBudgetSummary}) has been submitted cleanly in the background
+                    <span className="font-semibold text-[#8B152B]">{selectedService}</span> ({activeBudgetSummary}) has been sent cleanly in the background
                     {emailDelivered ? " to media.finaldrft@gmail.com" : ""}
-                    {whatsappDelivered ? " and WhatsApp (+91 84386 56943)" : ""}.
+                    {whatsappDelivered ? " and WhatsApp (+91 84386 56943)" : ""}. We will reach out shortly.
                   </p>
                   <div className="mt-6 flex flex-wrap gap-3">
                     <button

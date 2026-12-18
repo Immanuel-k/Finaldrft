@@ -16,7 +16,6 @@ const STYLES = `
   width: 100%;
   overflow: hidden;
   touch-action: pan-y;
-  contain: layout style;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -337,9 +336,6 @@ const STYLES = `
   }
 }
 @media (max-width: 639px) and (min-height: 501px) {
-  .faq-runway {
-    height: 225svh !important;
-  }
   .faq-book {
     --leaf-w: min(90vw, 370px);
     width: var(--leaf-w);
@@ -460,7 +456,7 @@ const FAQ_SPREADS: [MinimalFaqItem, MinimalFaqItem][] = [
 ];
 
 const TOTAL_SPREADS = FAQ_SPREADS.length;
-const STRIPS = 4;
+const STRIPS = 6;
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 
 function FaqLeaf({
@@ -575,6 +571,7 @@ export function ScrollableHeroPortfolio({
     if (!runway || !stage) return;
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const coarse = matchMedia("(pointer: coarse)").matches;
     let raf = 0;
     let running = false;
     let visible = true;
@@ -642,8 +639,8 @@ export function ScrollableHeroPortfolio({
       const dt = Math.min(0.05, Math.max(0.001, (now - then) / 1000));
       then = now;
       targetP = sample();
-      if (smoothP < 0) smoothP = targetP;
-      else smoothP += (targetP - smoothP) * (1 - Math.exp(-dt * 20));
+      if (smoothP < 0 || coarse) smoothP = targetP;
+      else smoothP += (targetP - smoothP) * (1 - Math.exp(-dt * 18));
 
       if (Math.abs(targetP - smoothP) < 0.00035) smoothP = targetP;
       apply(smoothP);

@@ -31,7 +31,12 @@
 @layer base {
   html {
     scrollbar-gutter: stable;
-    scroll-behavior: smooth;
+  }
+
+  @media (pointer: fine) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
@@ -39,6 +44,7 @@
     color: var(--foreground);
     font-family: var(--font-megalona);
     overflow-x: clip;
+    -webkit-overflow-scrolling: touch;
   }
 
   h1, h2, h3, h4, h5, h6 {
