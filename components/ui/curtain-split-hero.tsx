@@ -95,25 +95,26 @@ export default function CurtainSplitHero({
     const sample = () => {
       if (reduced) return 1;
       const rect = runway.getBoundingClientRect();
-      const maxScroll = Math.max(1, runway.offsetHeight - stage.clientHeight);
-      return clamp(-rect.top / maxScroll);
+      const enterOffset = stage.clientHeight * 0.48;
+      const maxScroll = Math.max(1, runway.offsetHeight - stage.clientHeight + enterOffset);
+      return clamp((enterOffset - rect.top) / maxScroll);
     };
 
     const paint = () => {
       const mobile = W < 768;
-      // Map scroll 0.05..0.68 smoothly into 0..1 open progress so curtains part cleanly and hold
-      const p = reduced ? 1 : clamp((smoothP - 0.04) / 0.6);
+      // Opens smoothly as section approaches top so hash navigation (#workflow) lands already open
+      const p = reduced ? 1 : clamp(smoothP / 0.58);
       const easeP = 1 - Math.pow(1 - p, 3);
 
       const total = stages.length;
       const perSide = Math.ceil(total / 2);
 
-      // Large, clean non-overlapping card dimensions adapting cleanly to landscape heights
-      const cardW = mobile ? Math.min(156, W * 0.42) : Math.min(254, W * 0.245);
-      const cardH = mobile ? Math.min(98, Math.max(72, H * 0.2)) : Math.min(134, Math.max(88, H * 0.22));
+      // Large, clean non-overlapping card dimensions adapting cleanly to mobile portrait & laptop landscape
+      const cardW = mobile ? Math.min(156, W * 0.43) : Math.min(254, W * 0.245);
+      const cardH = mobile ? Math.min(92, Math.max(68, H * 0.175)) : Math.min(134, Math.max(88, H * 0.22));
 
       const vStep = mobile ? cardH + 10 : Math.min(cardH + 24, H * 0.28);
-      const xSpread = mobile ? W * 0.25 : Math.min(W * 0.355, 388);
+      const xSpread = mobile ? W * 0.245 : Math.min(W * 0.355, 388);
 
       stages.forEach((_, i) => {
         const el = cardRefs.current[i];
@@ -128,13 +129,13 @@ export default function CurtainSplitHero({
         el.style.height = `${cardH}px`;
 
         const initX = sideMult * (row * 6 + 4);
-        const initY = mobile ? 24 + norm * 16 : norm * 14;
+        const initY = mobile ? 56 + norm * 16 : norm * 14;
         const initRot = sideMult * (row * 1.8);
 
         const archCurve = mobile ? 0 : (1 - Math.abs(norm) * 1.2) * 16;
         const targetX = sideMult * (xSpread + archCurve);
         const targetY = mobile
-          ? 70 + norm * (vStep * (perSide - 1))
+          ? 76 + norm * (vStep * (perSide - 1))
           : norm * (vStep * (perSide - 1));
         const targetRot = sideMult * (norm * 5.5);
 
@@ -149,8 +150,8 @@ export default function CurtainSplitHero({
       });
 
       if (centerRef.current) {
-        const textP = clamp((p - 0.16) / 0.58);
-        const ty = (1 - textP) * 20;
+        const textP = clamp(0.28 + p * 0.85);
+        const ty = (1 - textP) * 16;
         centerRef.current.style.opacity = textP.toFixed(3);
         centerRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
       }
@@ -256,14 +257,14 @@ export default function CurtainSplitHero({
   return (
     <section
       ref={runwayRef}
-      className={`relative h-[200svh] w-full bg-[#3B0510] ${className}`}
+      className={`relative h-[145svh] md:h-[180svh] w-full bg-[#3B0510] ${className}`}
       style={{
         background:
           "radial-gradient(ellipse 80% 65% at 50% 50%, rgba(132, 20, 44, 0.36) 0%, transparent 70%), linear-gradient(180deg, #3B0510 0%, #2D030C 100%)",
       }}
       aria-label="FINALDRFT Workflow"
     >
-      <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center px-4 sm:px-8 pt-16 pb-6">
+      <div className="sticky top-0 flex h-[100svh] w-full touch-pan-y items-center justify-center px-4 sm:px-8 pt-16 pb-6">
         <div
           ref={stageRef}
           className="relative h-[min(80svh,620px)] w-full max-w-6xl overflow-hidden rounded-3xl text-[#FAF5EE] border border-[#FAF5EE]/14 shadow-[0_28px_72px_-20px_rgba(12,1,4,0.68)] flex items-center justify-center"

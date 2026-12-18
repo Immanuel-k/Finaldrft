@@ -18,18 +18,30 @@ const Component: React.FC<{
   center?: boolean;
   hovered?: boolean;
 }> = ({ children, className, center = false, hovered }) => {
+  const [isCoarse, setIsCoarse] = React.useState(false);
+  React.useEffect(() => {
+    setIsCoarse(window.matchMedia("(pointer: coarse)").matches);
+  }, []);
+
+  if (isCoarse) {
+    return (
+      <span className={cn("inline-block whitespace-nowrap", className)} style={{ lineHeight: 1.15 }}>
+        {children}
+      </span>
+    );
+  }
+
   const animateProp =
     hovered !== undefined
-      ? { animate: hovered ? "hovered" : "initial" }
+      ? { initial: false as const, animate: hovered ? "hovered" : "initial" }
       : { initial: "initial", whileHover: "hovered" };
 
   return (
     <motion.span
-      initial="initial"
       {...animateProp}
-      className={cn("relative inline-block overflow-hidden whitespace-nowrap", className)}
+      className={cn("relative inline-block overflow-hidden whitespace-nowrap py-0.5 -my-0.5", className)}
       style={{
-        lineHeight: 1.05,
+        lineHeight: 1.1,
       }}
     >
       {/* Top Text (Slides up) */}

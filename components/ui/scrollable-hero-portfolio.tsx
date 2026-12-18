@@ -336,13 +336,17 @@ const STYLES = `
   }
 }
 @media (max-width: 639px) and (min-height: 501px) {
-  .faq-book {
-    --leaf-w: min(90vw, 370px);
-    width: var(--leaf-w);
-    height: min(72svh, 520px);
-    transform: perspective(1300px) scale(calc(0.92 + 0.08 * var(--book-open)));
+  .faq-runway {
+    height: 245svh !important;
   }
-  .faq-board-left {
+  .faq-book {
+    --leaf-w: min(92vw, 370px);
+    width: var(--leaf-w);
+    height: min(68svh, 500px);
+    transform: perspective(1300px) scale(calc(0.94 + 0.06 * var(--book-open)));
+  }
+  .faq-board-left,
+  .faq-board-right {
     display: none;
   }
   .faq-spread {
@@ -354,6 +358,8 @@ const STYLES = `
   }
   .faq-leaf-slot-left {
     border-radius: 10px 10px 0 0;
+    opacity: clamp(0, calc((var(--book-open) - 0.5) * 4), 1);
+    visibility: visible;
   }
   .faq-leaf-slot-right {
     border-radius: 0 0 10px 10px;
@@ -370,15 +376,22 @@ const STYLES = `
     margin-top: 6px;
   }
   .faq-cover {
+    top: 50%;
     left: 0;
     width: 100%;
+    height: 50%;
+    transform-origin: center top;
+    transform: translateZ(4px) rotateX(calc(180deg * var(--book-open)));
+  }
+  .faq-cover-front {
+    border-radius: 10px;
+  }
+  .faq-cover-back {
+    transform: rotateX(180deg) translateZ(1px);
+    border-radius: 10px 10px 0 0;
   }
   .faq-cover-back .faq-leaf {
     display: none;
-  }
-  .faq-leaf-slot-left {
-    opacity: clamp(0, calc((var(--book-open) - 0.5) * 4), 1);
-    visibility: visible;
   }
   .faq-curl-stage {
     display: none;

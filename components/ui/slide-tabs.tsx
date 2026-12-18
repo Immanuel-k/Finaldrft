@@ -21,7 +21,9 @@ const DEFAULT_TABS: NavTabItem[] = [
 
 type CursorPosition = {
   left: number;
+  top: number;
   width: number;
+  height: number;
   opacity: number;
 };
 
@@ -34,7 +36,9 @@ export function SlideTabs({
 }) {
   const [position, setPosition] = useState<CursorPosition>({
     left: 0,
+    top: 0,
     width: 0,
+    height: 0,
     opacity: 0,
   });
   const [selected, setSelected] = useState(0);
@@ -46,7 +50,9 @@ export function SlideTabs({
     if (!el) return;
     setPosition({
       left: el.offsetLeft,
+      top: el.offsetTop,
       width: el.offsetWidth,
+      height: el.offsetHeight,
       opacity: 1,
     });
   };
@@ -95,10 +101,10 @@ export function SlideTabs({
         snapToIndex(selected);
       }}
       style={{
-        backgroundColor: "rgba(33, 2, 8, 0.88)",
-        borderColor: "rgba(250, 245, 238, 0.24)",
+        backgroundColor: "rgba(33, 2, 8, 0.92)",
+        borderColor: "rgba(250, 245, 238, 0.28)",
       }}
-      className={`relative flex w-fit max-w-full items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-full border border-[#FAF5EE]/25 bg-[#210208]/90 backdrop-blur-md p-1.5 shadow-[0_14px_38px_-12px_rgba(12,1,4,0.72),inset_0_1px_0_rgba(250,245,238,0.2)] ${className}`}
+      className={`relative flex w-fit max-w-full flex-wrap md:flex-nowrap items-center justify-center gap-y-0.5 rounded-[1.35rem] md:rounded-full border border-[#FAF5EE]/25 bg-[#210208]/90 backdrop-blur-md p-1.5 shadow-[0_14px_38px_-12px_rgba(12,1,4,0.72),inset_0_1px_0_rgba(250,245,238,0.2)] ${className}`}
     >
       {tabs.map((tab, i) => {
         const isDarkInk = highlightedIdx === i;
@@ -115,7 +121,11 @@ export function SlideTabs({
               setHoveredIdx(i);
               snapToIndex(i);
             }}
-            onClick={() => setSelected(i)}
+            onClick={() => {
+              setHoveredIdx(null);
+              setSelected(i);
+              snapToIndex(i);
+            }}
           >
             {tab.label}
           </Tab>
@@ -141,14 +151,16 @@ const Tab = React.forwardRef<HTMLLIElement, TabProps>(
     return (
       <li
         ref={ref}
-        onMouseEnter={onHoverStart}
+        onPointerEnter={(e) => {
+          if (e.pointerType !== "touch") onHoverStart();
+        }}
         className="relative z-10 shrink-0 list-none"
       >
         <a
           href={href}
           onClick={onClick}
-          className={`relative flex items-center justify-center rounded-full px-2.5 py-1.5 sm:px-3 sm:py-2 xl:px-4 text-[10px] sm:text-[11px] xl:text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-200 select-none ${
-            isDarkInk ? "text-[#2B030C]" : "text-[#FAF5EE] hover:text-[#2B030C]"
+          className={`relative flex items-center justify-center rounded-full px-2.5 py-1 sm:px-3 sm:py-2 xl:px-4 text-[10px] sm:text-[11px] xl:text-xs font-bold uppercase tracking-[0.04em] sm:tracking-[0.05em] transition-colors duration-200 select-none ${
+            isDarkInk ? "text-[#2B030C]" : "text-[#FAF5EE] hover:text-[#FAF5EE] md:hover:text-[#2B030C]"
           }`}
         >
           <RollingText center hovered={isHovered}>
@@ -167,7 +179,9 @@ function Cursor({ position }: { position: CursorPosition }) {
       aria-hidden="true"
       animate={{
         left: position.left,
+        top: position.top,
         width: position.width,
+        height: position.height,
         opacity: position.opacity,
       }}
       transition={{
@@ -176,7 +190,7 @@ function Cursor({ position }: { position: CursorPosition }) {
         damping: 34,
         mass: 0.65,
       }}
-      className="pointer-events-none absolute top-1.5 bottom-1.5 z-0 list-none rounded-full bg-[#FAF5EE] shadow-[0_6px_18px_rgba(12,1,4,0.32)]"
+      className="pointer-events-none absolute z-0 list-none rounded-full bg-[#FAF5EE] shadow-[0_6px_18px_rgba(12,1,4,0.32)]"
     />
   );
 }

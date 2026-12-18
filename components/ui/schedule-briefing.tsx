@@ -101,7 +101,7 @@ export function ScheduleBriefing({
 
     try {
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 3500);
+      const timeoutId = window.setTimeout(() => controller.abort(), 2800);
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -119,11 +119,14 @@ export function ScheduleBriefing({
       /* fallback below */
     }
 
-    // Fallback zero-server Gmail relay via FormSubmit if SMTP_PASS is not configured on Vercel
+    // Fast background relay if direct SMTP returned false
     if (!mailOk) {
       try {
+        const fsCtrl = new AbortController();
+        const fsTimeout = window.setTimeout(() => fsCtrl.abort(), 2800);
         const fsRes = await fetch(`https://formsubmit.co/ajax/${STUDIO_EMAIL}`, {
           method: "POST",
+          signal: fsCtrl.signal,
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
@@ -140,6 +143,7 @@ export function ScheduleBriefing({
             "Scope & Timeline": payload.message,
           }),
         });
+        window.clearTimeout(fsTimeout);
         mailOk = fsRes.ok;
       } catch {
         mailOk = false;
