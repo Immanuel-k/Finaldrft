@@ -94,7 +94,11 @@ export function SlideTabs({
         setHoveredIdx(null);
         snapToIndex(selected);
       }}
-      className={`relative flex w-fit max-w-full items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-full border border-[#FAF5EE]/22 bg-[#2B030C]/58 backdrop-blur-xl p-1.5 shadow-[0_14px_38px_-12px_rgba(12,1,4,0.68),inset_0_1px_0_rgba(250,245,238,0.2)] ${className}`}
+      style={{
+        backgroundColor: "rgba(33, 2, 8, 0.88)",
+        borderColor: "rgba(250, 245, 238, 0.24)",
+      }}
+      className={`relative flex w-fit max-w-full items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-full border border-[#FAF5EE]/25 bg-[#210208]/90 backdrop-blur-xl p-1.5 shadow-[0_14px_38px_-12px_rgba(12,1,4,0.72),inset_0_1px_0_rgba(250,245,238,0.2)] ${className}`}
     >
       {tabs.map((tab, i) => {
         const isDarkInk = highlightedIdx === i;
@@ -144,7 +148,7 @@ const Tab = React.forwardRef<HTMLLIElement, TabProps>(
           href={href}
           onClick={onClick}
           className={`relative flex items-center justify-center rounded-full px-2.5 py-1.5 sm:px-3 sm:py-2 xl:px-4 text-[10px] sm:text-[11px] xl:text-xs font-bold uppercase tracking-[0.05em] transition-colors duration-200 select-none ${
-            isDarkInk ? "text-[#2B030C]" : "text-[#FAF5EE]/90 hover:text-[#2B030C]"
+            isDarkInk ? "text-[#2B030C]" : "text-[#FAF5EE] hover:text-[#2B030C]"
           }`}
         >
           <RollingText center hovered={isHovered}>

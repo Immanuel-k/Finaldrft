@@ -268,14 +268,17 @@ export default function Home() {
       >
         {/* Top Floating Curved Glass Navigation Bar */}
         <header className="pointer-events-none fixed top-0 left-0 right-0 z-40 px-2 sm:px-5 pt-3 sm:pt-4">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
-            <span aria-hidden="true" className="hidden 2xl:block w-32 shrink-0" />
-            <nav aria-label="Main" className="pointer-events-auto mx-auto lg:mx-0 max-w-full">
+          <div className="relative max-w-7xl mx-auto flex items-center justify-center">
+            <nav aria-label="Main" className="pointer-events-auto max-w-full flex justify-center">
               <SlideTabs tabs={NAV_LINKS} />
             </nav>
             <a
               href="mailto:media.finaldrft@gmail.com"
-              className="pointer-events-auto hidden lg:inline-flex shrink-0 items-center justify-center rounded-full border border-[#FAF5EE]/22 bg-[#2B030C]/58 backdrop-blur-xl px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#FAF5EE] shadow-[0_14px_38px_-12px_rgba(12,1,4,0.68),inset_0_1px_0_rgba(250,245,238,0.2)] hover:bg-[#FAF5EE] hover:text-[#2B030C] transition-colors whitespace-nowrap"
+              style={{
+                backgroundColor: "rgba(33, 2, 8, 0.88)",
+                borderColor: "rgba(250, 245, 238, 0.24)",
+              }}
+              className="pointer-events-auto hidden xl:inline-flex xl:absolute xl:right-0 shrink-0 items-center justify-center rounded-full border border-[#FAF5EE]/25 bg-[#210208]/90 backdrop-blur-xl px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#FAF5EE] shadow-[0_14px_38px_-12px_rgba(12,1,4,0.72),inset_0_1px_0_rgba(250,245,238,0.2)] hover:!bg-[#FAF5EE] hover:text-[#2B030C] transition-colors whitespace-nowrap"
             >
               <RollingText center>Schedule Briefing</RollingText>
             </a>
