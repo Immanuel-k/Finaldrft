@@ -170,15 +170,149 @@ export async function POST(request: Request) {
       return false;
     })();
 
-    const [fbResult, mailResult, waResult] = await Promise.allSettled([
+    const notionTask = (async () => {
+      const notionKey = process.env.NOTION_API_KEY?.trim();
+      const rawId = (process.env.NOTION_DATABASE_ID || "43ad9065472b80b9857af38c3ede7ffb").trim().replace(/-/g, "");
+      if (!notionKey || rawId.length !== 32) return false;
+
+      const notionId = `${rawId.slice(0, 8)}-${rawId.slice(8, 12)}-${rawId.slice(12, 16)}-${rawId.slice(16, 20)}-${rawId.slice(20)}`;
+      const headers = {
+        Authorization: `Bearer ${notionKey}`,
+        "Notion-Version": "2022-06-28",
+        "Content-Type": "application/json",
+      };
+
+      const briefSummary = [
+        `Lead ID: ${newLead.id}`,
+        `Name: ${newLead.name}`,
+        `Email: ${newLead.email}`,
+        `Company / Handle: ${newLead.company}`,
+        `Service Needed: ${newLead.services.join(", ")}`,
+        `Pricing Tier: ${newLead.budget}`,
+        `Scope & Timeline: ${newLead.message}`,
+        `Submitted: ${newLead.timestamp}`,
+      ].join("\n");
+
+      try {
+        let dbObj: { id: string; properties: Record<string, { type: string }> } | null = null;
+
+        // 1. Check if ID directly references a Notion Database
+        const dbRes = await fetch(`https://api.notion.com/v1/databases/${notionId}`, {
+          method: "GET",
+          headers,
+          signal: AbortSignal.timeout(2200),
+        });
+        if (dbRes.ok) {
+          dbObj = await dbRes.json();
+        } else {
+          // 2. Otherwise inspect blocks inside the Notion Page for an inline child_database
+          const childRes = await fetch(`https://api.notion.com/v1/blocks/${notionId}/children?page_size=25`, {
+            method: "GET",
+            headers,
+            signal: AbortSignal.timeout(2200),
+          });
+          if (childRes.ok) {
+            const childData = await childRes.json();
+            const childDb = (childData?.results || []).find(
+              (b: { type?: string; id?: string }) => b.type === "child_database" && b.id
+            );
+            if (childDb?.id) {
+              const innerDbRes = await fetch(`https://api.notion.com/v1/databases/${childDb.id}`, {
+                method: "GET",
+                headers,
+                signal: AbortSignal.timeout(2200),
+              });
+              if (innerDbRes.ok) dbObj = await innerDbRes.json();
+            }
+          }
+        }
+
+        // 3. Create row in matched Notion CRM Database
+        if (dbObj?.id && dbObj.properties) {
+          const props: Record<string, unknown> = {};
+          for (const [colName, colMeta] of Object.entries(dbObj.properties)) {
+            const lower = colName.toLowerCase();
+            if (colMeta.type === "title") {
+              props[colName] = { title: [{ text: { content: `${newLead.name} (${newLead.company})` } }] };
+            } else if (colMeta.type === "email") {
+              props[colName] = { email: newLead.email };
+            } else if (lower.includes("email") && colMeta.type === "rich_text") {
+              props[colName] = { rich_text: [{ text: { content: newLead.email } }] };
+            } else if ((lower.includes("company") || lower.includes("brand") || lower.includes("handle")) && colMeta.type === "rich_text") {
+              props[colName] = { rich_text: [{ text: { content: newLead.company } }] };
+            } else if (lower.includes("service")) {
+              if (colMeta.type === "select") props[colName] = { select: { name: newLead.services[0] } };
+              else if (colMeta.type === "multi_select") props[colName] = { multi_select: newLead.services.map((s) => ({ name: s })) };
+              else if (colMeta.type === "rich_text") props[colName] = { rich_text: [{ text: { content: newLead.services.join(", ") } }] };
+            } else if (lower.includes("pric") || lower.includes("budget") || lower.includes("tier")) {
+              if (colMeta.type === "select") props[colName] = { select: { name: newLead.budget.slice(0, 99) } };
+              else if (colMeta.type === "rich_text") props[colName] = { rich_text: [{ text: { content: newLead.budget } }] };
+            } else if ((lower.includes("scope") || lower.includes("message") || lower.includes("note")) && colMeta.type === "rich_text") {
+              props[colName] = { rich_text: [{ text: { content: newLead.message.slice(0, 1900) } }] };
+            } else if (lower.includes("phone") || lower.includes("whatsapp")) {
+              if (colMeta.type === "phone_number") props[colName] = { phone_number: newLead.phone };
+              else if (colMeta.type === "rich_text") props[colName] = { rich_text: [{ text: { content: newLead.phone } }] };
+            }
+          }
+
+          const createRes = await fetch("https://api.notion.com/v1/pages", {
+            method: "POST",
+            headers,
+            signal: AbortSignal.timeout(2500),
+            body: JSON.stringify({
+              parent: { database_id: dbObj.id },
+              properties: props,
+              children: [
+                {
+                  object: "block",
+                  type: "callout",
+                  callout: {
+                    rich_text: [{ type: "text", text: { content: briefSummary } }],
+                    icon: { emoji: "📩" },
+                  },
+                },
+              ],
+            }),
+          });
+          return createRes.ok;
+        }
+
+        // 4. Fallback: append a clean Callout block onto the Notion Page itself
+        const appendRes = await fetch(`https://api.notion.com/v1/blocks/${notionId}/children`, {
+          method: "PATCH",
+          headers,
+          signal: AbortSignal.timeout(2500),
+          body: JSON.stringify({
+            children: [
+              {
+                object: "block",
+                type: "callout",
+                callout: {
+                  rich_text: [{ type: "text", text: { content: briefSummary } }],
+                  icon: { emoji: "📩" },
+                },
+              },
+            ],
+          }),
+        });
+        return appendRes.ok;
+      } catch (notionErr) {
+        console.warn("Notion sync note:", notionErr);
+        return false;
+      }
+    })();
+
+    const [fbResult, mailResult, waResult, notionResult] = await Promise.allSettled([
       firebaseTask,
       emailTask,
       whatsappTask,
+      notionTask,
     ]);
 
     const firebaseSaved = fbResult.status === "fulfilled" && fbResult.value;
     const emailSent = mailResult.status === "fulfilled" && mailResult.value;
     const whatsappSent = waResult.status === "fulfilled" && waResult.value;
+    const notionSaved = notionResult.status === "fulfilled" && notionResult.value;
 
     return NextResponse.json(
       {
@@ -187,6 +321,7 @@ export async function POST(request: Request) {
         leadId: newLead.id,
         emailSent,
         whatsappSent,
+        notionSaved,
         whatsappUrl,
         firebaseSaved,
         summary: {

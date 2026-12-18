@@ -39,12 +39,12 @@ const Component: React.FC<{
   return (
     <motion.span
       {...animateProp}
-      className={cn("relative inline-block overflow-hidden whitespace-nowrap py-0.5 -my-0.5", className)}
+      className={cn("relative inline-flex overflow-hidden whitespace-nowrap align-middle", className)}
       style={{
-        lineHeight: 1.1,
+        lineHeight: 1.05,
       }}
     >
-      {/* Top Text (Slides up) */}
+      {/* Top Text (Slides up cleanly out of bounds) */}
       <span className="block" aria-hidden="true">
         {children.split("").map((l, i) => {
           const delay = center
@@ -54,8 +54,8 @@ const Component: React.FC<{
           return (
             <motion.span
               variants={{
-                initial: { y: 0 },
-                hovered: { y: "-105%" },
+                initial: { y: 0, opacity: 1 },
+                hovered: { y: "-135%", opacity: 0 },
               }}
               transition={{
                 duration: 0.28,
@@ -71,8 +71,8 @@ const Component: React.FC<{
         })}
       </span>
 
-      {/* Bottom Text (Slides in from bottom) */}
-      <span className="absolute inset-0 block">
+      {/* Bottom Text (Zero visibility at rest so subpixels never peek) */}
+      <span className="pointer-events-none absolute inset-0 block" aria-hidden="true">
         {children.split("").map((l, i) => {
           const delay = center
             ? STAGGER * Math.abs(i - (children.length - 1) / 2)
@@ -81,8 +81,8 @@ const Component: React.FC<{
           return (
             <motion.span
               variants={{
-                initial: { y: "105%" },
-                hovered: { y: 0 },
+                initial: { y: "135%", opacity: 0 },
+                hovered: { y: 0, opacity: 1 },
               }}
               transition={{
                 duration: 0.28,

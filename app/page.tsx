@@ -96,7 +96,7 @@ const PROJECT_FOLDERS: { label: string; art: "aurora" | "ember" | "dusk" | "verd
         isVideo: true,
       },
       {
-        name: "Feature Edit",
+        name: "HFH Podcast",
         meta: "Video · Drive",
         art: "ember",
         image: "https://drive.google.com/thumbnail?id=1HdZFCYdCsgos7ggR_PWv_riXXjUq_-Wa&sz=w600",
@@ -271,17 +271,17 @@ export default function Home() {
       >
         {/* Top Floating Curved Glass Navigation Bar */}
         <header className="pointer-events-none fixed top-0 left-0 right-0 z-40 px-2 sm:px-5 pt-3 sm:pt-4">
-          <div className="relative max-w-7xl mx-auto flex items-center justify-center">
+          <div className="relative max-w-7xl mx-auto flex items-center justify-center gap-3">
             <nav aria-label="Main" className="pointer-events-auto max-w-full flex justify-center">
               <SlideTabs tabs={NAV_LINKS} />
             </nav>
             <a
               href="#briefing"
               style={{
-                backgroundColor: "rgba(33, 2, 8, 0.88)",
-                borderColor: "rgba(250, 245, 238, 0.24)",
+                backgroundColor: "rgba(33, 2, 8, 0.92)",
+                borderColor: "rgba(250, 245, 238, 0.28)",
               }}
-              className="pointer-events-auto hidden xl:inline-flex xl:absolute xl:right-0 shrink-0 items-center justify-center rounded-full border border-[#FAF5EE]/25 bg-[#210208]/90 backdrop-blur-md px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#FAF5EE] shadow-[0_14px_38px_-12px_rgba(12,1,4,0.72),inset_0_1px_0_rgba(250,245,238,0.2)] hover:!bg-[#FAF5EE] hover:text-[#2B030C] transition-colors whitespace-nowrap"
+              className="pointer-events-auto hidden xl:inline-flex 2xl:absolute 2xl:right-0 shrink-0 items-center justify-center rounded-full border border-[#FAF5EE]/25 bg-[#210208]/90 backdrop-blur-md px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#FAF5EE] shadow-[0_14px_38px_-12px_rgba(12,1,4,0.72),inset_0_1px_0_rgba(250,245,238,0.2)] hover:!bg-[#FAF5EE] hover:text-[#2B030C] transition-colors whitespace-nowrap"
             >
               <RollingText center>Schedule Briefing</RollingText>
             </a>

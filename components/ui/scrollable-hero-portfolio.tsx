@@ -322,6 +322,11 @@ const STYLES = `
   color: #7A1024;
 }
 
+/* Mobile vertical page-turning sheet (hidden on desktop) */
+.faq-mobile-flip {
+  display: none;
+}
+
 @media (max-width: 1080px), (max-height: 620px) {
   .faq-intro {
     display: none;
@@ -337,7 +342,7 @@ const STYLES = `
 }
 @media (max-width: 639px) and (min-height: 501px) {
   .faq-runway {
-    height: 245svh !important;
+    height: 255svh !important;
   }
   .faq-book {
     --leaf-w: min(92vw, 370px);
@@ -358,11 +363,10 @@ const STYLES = `
   }
   .faq-leaf-slot-left {
     border-radius: 10px 10px 0 0;
-    opacity: clamp(0, calc((var(--book-open) - 0.5) * 4), 1);
-    visibility: visible;
   }
   .faq-leaf-slot-right {
     border-radius: 0 0 10px 10px;
+    opacity: clamp(0, calc((var(--book-open) - 0.18) * 12), 1);
   }
   .faq-leaf {
     padding: 16px 20px;
@@ -390,11 +394,29 @@ const STYLES = `
     transform: rotateX(180deg) translateZ(1px);
     border-radius: 10px 10px 0 0;
   }
-  .faq-cover-back .faq-leaf {
-    display: none;
-  }
   .faq-curl-stage {
     display: none;
+  }
+  .faq-mobile-flip {
+    display: block;
+    position: absolute;
+    z-index: 20;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    transform-origin: center top;
+    transform-style: preserve-3d;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .faq-mobile-flip-front {
+    border-radius: 0 0 10px 10px;
+    transform: translateZ(0.5px);
+  }
+  .faq-mobile-flip-back {
+    border-radius: 10px 10px 0 0;
+    transform: rotateX(180deg) translateZ(0.5px);
   }
 }
 `;
@@ -518,14 +540,15 @@ export function ScrollableHeroPortfolio({
   brand = "FINALDRFT",
   edition = "Studio Guide",
   eyebrow = "Frequently Asked",
-  headline = "FAQ",
-  headlineAccent = "minimal.",
-  intro = "Clear answers on how we work, ship timelines, stack, and retainers.",
+  headline = "FAQ.",
+  headlineAccent = "",
+  intro = "",
   className = "",
 }: ScrollableHeroPortfolioProps) {
   const runwayRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const stripRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const mobileFlipRef = useRef<HTMLDivElement>(null);
   const leftShadowRef = useRef<HTMLDivElement>(null);
   const rightShadowRef = useRef<HTMLDivElement>(null);
 
@@ -561,6 +584,9 @@ export function ScrollableHeroPortfolio({
       });
     }
 
+    if (mobileFlipRef.current) {
+      mobileFlipRef.current.style.transform = `rotateX(${(180 * frac).toFixed(2)}deg)`;
+    }
     if (leftShadowRef.current) {
       leftShadowRef.current.style.opacity = (lift * 0.85 * Math.max(0, frac * 2 - 0.5)).toFixed(3);
     }
@@ -720,9 +746,10 @@ export function ScrollableHeroPortfolio({
               <i /> {eyebrow}
             </span>
             <h2>
-              {headline} <em>{headlineAccent}</em>
+              {headline}
+              {headlineAccent ? <> <em>{headlineAccent}</em></> : null}
             </h2>
-            <p>{intro}</p>
+            {intro ? <p>{intro}</p> : null}
           </div>
 
           <div className="faq-book">
@@ -738,6 +765,17 @@ export function ScrollableHeroPortfolio({
                 <FaqLeaf item={currentRight} side="right" />
                 <div ref={rightShadowRef} className="faq-cast-shadow faq-cast-shadow-right" />
               </div>
+
+              {flipPair && (
+                <div ref={mobileFlipRef} className="faq-mobile-flip" aria-hidden="true">
+                  <div className="faq-curl-face faq-mobile-flip-front">
+                    <FaqLeaf item={FAQ_SPREADS[flipPair[0]][1]} side="right" />
+                  </div>
+                  <div className="faq-curl-face faq-mobile-flip-back">
+                    <FaqLeaf item={FAQ_SPREADS[flipPair[1]][0]} side="left" />
+                  </div>
+                </div>
+              )}
 
               {flipPair && (
                 <div className="faq-curl-stage" aria-hidden="true">
