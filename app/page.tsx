@@ -87,22 +87,6 @@ const PROJECT_FOLDERS: { label: string; art: "aurora" | "ember" | "dusk" | "verd
         href: "https://drive.google.com/file/d/1toQch3qPmmZBptZpgGb85BbEGK8DO0z6/view",
         isVideo: true,
       },
-      {
-        name: "KuppaPetti.mov",
-        meta: "MOV · Drive",
-        art: "verdant",
-        image: "https://drive.google.com/thumbnail?id=1IX7OVCf2p0TTqqqV-YDLCgu06cbtP8oO&sz=w600",
-        href: "https://drive.google.com/file/d/1IX7OVCf2p0TTqqqV-YDLCgu06cbtP8oO/view",
-        isVideo: true,
-      },
-      {
-        name: "HFH Podcast",
-        meta: "Video · Drive",
-        art: "ember",
-        image: "https://drive.google.com/thumbnail?id=1HdZFCYdCsgos7ggR_PWv_riXXjUq_-Wa&sz=w600",
-        href: "https://drive.google.com/file/d/1HdZFCYdCsgos7ggR_PWv_riXXjUq_-Wa/view?usp=drivesdk",
-        isVideo: true,
-      },
     ],
   },
   {
