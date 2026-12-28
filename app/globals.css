@@ -30,7 +30,31 @@
 
 @layer base {
   html {
-    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(250, 245, 238, 0.48) #2A030B;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  html::-webkit-scrollbar-track,
+  body::-webkit-scrollbar-track {
+    background: #2A030B;
+  }
+
+  html::-webkit-scrollbar-thumb,
+  body::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(250, 245, 238, 0.56), rgba(224, 198, 186, 0.44));
+    border-radius: 9999px;
+    border: 2px solid #2A030B;
+  }
+
+  html::-webkit-scrollbar-thumb:hover,
+  body::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(250, 245, 238, 0.82), rgba(235, 218, 206, 0.72));
   }
 
   @media (pointer: fine) {

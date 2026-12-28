@@ -61,7 +61,14 @@ export function SlideTabs({
     snapToIndex(selected);
     const onResize = () => snapToIndex(selected);
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    let active = true;
+    document.fonts?.ready?.then(() => {
+      if (active) snapToIndex(selected);
+    });
+    return () => {
+      active = false;
+      window.removeEventListener("resize", onResize);
+    };
   }, [selected, tabs.length]);
 
   // Subtle scroll-spy so the frosted glass cursor tracks active section cleanly

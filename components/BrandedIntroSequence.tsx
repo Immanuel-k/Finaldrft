@@ -14,14 +14,21 @@ export default function BrandedIntroSequence({ onComplete }: { onComplete?: () =
   const [dissolving, setDissolving] = useState(false);
 
   const handleComplete = useCallback(() => {
+    document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     setIsVisible(false);
     onComplete?.();
   }, [onComplete]);
 
   useEffect(() => {
-    if (!isVisible) return;
-    const prevOverflow = document.body.style.overflow;
+    if (!isVisible) {
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+      return;
+    }
+    const prevOverflow =
+      document.body.style.overflow === "hidden" ? "" : document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
 
@@ -32,8 +39,16 @@ export default function BrandedIntroSequence({ onComplete }: { onComplete?: () =
     };
     window.addEventListener("keydown", onKeyDown);
 
+    // Failsafe in case anything prevents onAutoComplete from firing
+    const failsafe = window.setTimeout(() => {
+      setDissolving(true);
+      window.setTimeout(handleComplete, 420);
+    }, 8200);
+
     return () => {
+      window.clearTimeout(failsafe);
       document.body.style.overflow = prevOverflow;
+      document.documentElement.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [isVisible, handleComplete]);
